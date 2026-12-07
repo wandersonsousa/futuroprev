@@ -1,0 +1,777 @@
+---
+import { isAuthenticated } from '../lib/auth';
+import {
+  formatDateShort,
+  getAllInformativos,
+  INFORMATIVO_CATEGORIES,
+} from '../lib/informativos';
+import '../styles/global.css';
+
+const authed = isAuthenticated(Astro.cookies);
+const posts = authed ? getAllInformativos() : [];
+const today = new Date().toISOString().slice(0, 10);
+
+const defaultCovers = [
+  { label: 'Reforma da Previdência', url: '/images/informativos/reforma-previdencia.jpg' },
+  { label: 'Ministério / ISP-RPPS', url: '/images/informativos/isp-rpps-ministerio.jpg' },
+  { label: 'Congresso & Brasília', url: '/images/informativos/congresso-brasilia.jpg' },
+  { label: 'Investimentos', url: '/images/informativos/investimentos-rpps.jpg' },
+  { label: 'Aposentadorias', url: '/images/informativos/aposentadorias-regras.jpg' },
+  { label: 'Tribunais de Contas', url: '/images/informativos/tribunais-de-contas.jpg' },
+];
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Painel Editorial — FuturoPrev</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    {!authed ? (
+      <main class="adm-login-page">
+        <div class="adm-login-card">
+          <a href="/" class="adm-login-logo" aria-label="Voltar ao site FuturoPrev">
+            <img src="/images/logo.png" alt="FuturoPrev" width="142" height="51" />
+          </a>
+          <h1>Canal Informativo</h1>
+          <p class="adm-login-sub">Digite a senha de acesso para publicar ou editar notícias.</p>
+
+          <form id="adm-login-form" class="adm-form">
+            <div class="adm-field">
+              <label for="adm-password">Senha</label>
+              <input
+                id="adm-password"
+                name="password"
+                type="password"
+                required
+                autofocus
+                autocomplete="current-password"
+                placeholder="Digite a senha de acesso"
+              />
+            </div>
+
+            <button type="submit" class="m-btn m-btn--dark adm-full">Entrar</button>
+            <p id="adm-login-err" class="adm-msg adm-msg--err" role="alert"></p>
+          </form>
+
+          <a href="/" class="adm-back-link">← Voltar para o site</a>
+        </div>
+      </main>
+    ) : (
+      <div class="adm-shell">
+        <header class="adm-header">
+          <div class="m-container adm-header__inner">
+            <div class="adm-header__brand">
+              <a href="/" aria-label="Site FuturoPrev">
+                <img src="/images/logo.png" alt="FuturoPrev" width="120" height="43" />
+              </a>
+              <span class="adm-badge">Canal Informativo</span>
+            </div>
+
+            <div class="adm-header__actions">
+              <a href="/canal-informativo" target="_blank" rel="noopener noreferrer" class="m-btn m-btn--light m-btn--sm">
+                Ver no site ↗
+              </a>
+              <button type="button" id="adm-logout" class="m-btn m-btn--dark m-btn--sm">
+                Sair
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <main class="m-container adm-main">
+          <section class="adm-list-col" aria-label="Publicações cadastradas">
+            <div class="adm-col-head">
+              <h2>Publicações (<span id="adm-count">{posts.length}</span>)</h2>
+              <button type="button" id="adm-new-btn" class="m-btn m-btn--accent m-btn--sm">
+                + Nova matéria
+              </button>
+            </div>
+
+            <div id="adm-list" class="adm-list">
+              {posts.map((post) => (
+                <article class="adm-item" data-slug={post.slug}>
+                  <img
+                    src={post.cover}
+                    alt={post.coverAlt}
+                    class="adm-item__thumb"
+                    width="96"
+                    height="64"
+                    loading="lazy"
+                  />
+                  <div class="adm-item__body">
+                    <span class="adm-item__meta">
+                      {post.category} · {formatDateShort(post.publishedAt)}
+                    </span>
+                    <h3 class="adm-item__title">{post.title}</h3>
+                    <div class="adm-item__actions">
+                      <button type="button" class="adm-action" data-edit={post.slug}>Editar</button>
+                      <a
+                        href={`/canal-informativo/${post.slug}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="adm-action"
+                      >
+                        Abrir ↗
+                      </a>
+                      <button type="button" class="adm-action adm-action--del" data-del={post.slug}>
+                        Excluir
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <section class="adm-editor-col" aria-label="Editor de matéria">
+            <div class="adm-editor-card">
+              <div class="adm-col-head">
+                <h2 id="adm-form-title">Nova publicação</h2>
+                <button type="button" id="adm-cancel-edit" class="adm-action" hidden>
+                  Cancelar edição
+                </button>
+              </div>
+
+              <form id="adm-post-form" class="adm-form">
+                <input type="hidden" id="f-original-slug" name="originalSlug" value="" />
+
+                <div class="adm-field">
+                  <label for="f-title">Título da matéria *</label>
+                  <input
+                    id="f-title"
+                    name="title"
+                    type="text"
+                    required
+                    placeholder="Ex.: Nova portaria do Ministério da Previdência sobre o ISP-RPPS"
+                  />
+                </div>
+
+                <div class="adm-row">
+                  <div class="adm-field">
+                    <label for="f-category">Categoria *</label>
+                    <select id="f-category" name="category">
+                      {INFORMATIVO_CATEGORIES.map((cat) => (
+                        <option value={cat}>{cat}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div class="adm-field">
+                    <label for="f-date">Data *</label>
+                    <input id="f-date" name="publishedAt" type="date" required value={today} />
+                  </div>
+                </div>
+
+                <div class="adm-field">
+                  <label for="f-source">Fonte / Órgão</label>
+                  <input
+                    id="f-source"
+                    name="source"
+                    type="text"
+                    placeholder="Ex.: Ministério da Previdência, TCEs, Diário Oficial, Congresso"
+                    value="Equipe Técnica FuturoPrev"
+                  />
+                </div>
+
+                <div class="adm-field">
+                  <label>Foto de capa</label>
+                  <div class="adm-cover-box">
+                    <img
+                      id="f-cover-preview"
+                      src="/images/informativos/reforma-previdencia.jpg"
+                      alt="Prévia da capa"
+                      class="adm-cover-preview"
+                    />
+                    <div class="adm-cover-controls">
+                      <label class="m-btn m-btn--light m-btn--sm adm-upload-btn">
+                        Enviar foto do aparelho
+                        <input id="f-file" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+                      </label>
+                      <select id="f-cover-preset" aria-label="Ou escolher capa pronta">
+                        <option value="">Ou escolher uma imagem pronta...</option>
+                        {defaultCovers.map((c) => (
+                          <option value={c.url}>{c.label}</option>
+                        ))}
+                      </select>
+                      <span id="f-upload-status" class="adm-hint"></span>
+                    </div>
+                  </div>
+                  <input
+                    id="f-cover"
+                    name="cover"
+                    type="hidden"
+                    value="/images/informativos/reforma-previdencia.jpg"
+                  />
+                </div>
+
+                <div class="adm-field">
+                  <label for="f-summary">Resumo curto (aparece no card) *</label>
+                  <textarea
+                    id="f-summary"
+                    name="summary"
+                    rows="2"
+                    required
+                    placeholder="1 frase resumindo o assunto principal."
+                  ></textarea>
+                </div>
+
+                <div class="adm-field">
+                  <div class="adm-body-label">
+                    <label for="f-body">Texto da matéria *</label>
+                    <div class="adm-toolbar" aria-label="Formatação rápida">
+                      <button type="button" data-fmt="h2">Subtítulo</button>
+                      <button type="button" data-fmt="bold"><strong>Negrito</strong></button>
+                      <button type="button" data-fmt="list">• Lista</button>
+                    </div>
+                  </div>
+                  <textarea
+                    id="f-body"
+                    name="body"
+                    rows="9"
+                    required
+                    placeholder="Escreva ou cole o texto completo aqui. Separe parágrafos com uma linha em branco."
+                  ></textarea>
+                </div>
+
+                <div class="adm-field">
+                  <label for="f-external">Link oficial da fonte (opcional)</label>
+                  <input
+                    id="f-external"
+                    name="externalUrl"
+                    type="url"
+                    placeholder="https://www.gov.br/previdencia/..."
+                  />
+                </div>
+
+                <button type="submit" id="adm-save-btn" class="m-btn m-btn--dark adm-full">
+                  Publicar agora no site
+                </button>
+                <p id="adm-status" class="adm-msg" role="status" aria-live="polite"></p>
+              </form>
+            </div>
+          </section>
+        </main>
+      </div>
+    )}
+
+    <script define:vars={{ authed, initialPosts: posts, today }}>
+      if (!authed) {
+        const loginForm = document.getElementById('adm-login-form');
+        const loginErr = document.getElementById('adm-login-err');
+        loginForm?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (loginErr) loginErr.textContent = '';
+          const fd = new FormData(loginForm);
+          const res = await fetch('/api/admin/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              password: fd.get('password') || '',
+            }),
+          });
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            window.location.reload();
+          } else if (loginErr) {
+            loginErr.textContent = data.error || 'Não foi possível entrar.';
+          }
+        });
+      } else {
+        let posts = initialPosts || [];
+
+        const listEl = document.getElementById('adm-list');
+        const countEl = document.getElementById('adm-count');
+        const form = document.getElementById('adm-post-form');
+        const formTitle = document.getElementById('adm-form-title');
+        const saveBtn = document.getElementById('adm-save-btn');
+        const cancelBtn = document.getElementById('adm-cancel-edit');
+        const statusEl = document.getElementById('adm-status');
+        const newBtn = document.getElementById('adm-new-btn');
+        const logoutBtn = document.getElementById('adm-logout');
+
+        const fOrig = document.getElementById('f-original-slug');
+        const fTitle = document.getElementById('f-title');
+        const fCategory = document.getElementById('f-category');
+        const fDate = document.getElementById('f-date');
+        const fSource = document.getElementById('f-source');
+        const fCover = document.getElementById('f-cover');
+        const fCoverPreview = document.getElementById('f-cover-preview');
+        const fCoverPreset = document.getElementById('f-cover-preset');
+        const fFile = document.getElementById('f-file');
+        const fUploadStatus = document.getElementById('f-upload-status');
+        const fSummary = document.getElementById('f-summary');
+        const fBody = document.getElementById('f-body');
+        const fExternal = document.getElementById('f-external');
+
+        const setStatus = (msg, isErr = false) => {
+          if (!statusEl) return;
+          statusEl.textContent = msg;
+          statusEl.className = isErr ? 'adm-msg adm-msg--err' : 'adm-msg adm-msg--ok';
+        };
+
+        const resetForm = () => {
+          fOrig.value = '';
+          fTitle.value = '';
+          fCategory.selectedIndex = 0;
+          fDate.value = today;
+          fSource.value = 'Equipe Técnica FuturoPrev';
+          fCover.value = '/images/informativos/reforma-previdencia.jpg';
+          fCoverPreview.src = fCover.value;
+          fCoverPreset.value = '';
+          fSummary.value = '';
+          fBody.value = '';
+          fExternal.value = '';
+          formTitle.textContent = 'Nova publicação';
+          saveBtn.textContent = 'Publicar agora no site';
+          cancelBtn.hidden = true;
+          if (fUploadStatus) fUploadStatus.textContent = '';
+          setStatus('');
+        };
+
+        const loadIntoEditor = (slug) => {
+          const post = posts.find((p) => p.slug === slug);
+          if (!post) return;
+          fOrig.value = post.slug;
+          fTitle.value = post.title;
+          fCategory.value = post.category;
+          fDate.value = post.publishedAt;
+          fSource.value = post.source || '';
+          fCover.value = post.cover;
+          fCoverPreview.src = post.cover;
+          fCoverPreset.value = '';
+          fSummary.value = post.summary;
+          fBody.value = post.body;
+          fExternal.value = post.externalUrl || '';
+          formTitle.textContent = 'Editar publicação';
+          saveBtn.textContent = 'Salvar alterações';
+          cancelBtn.hidden = false;
+          setStatus('');
+          fTitle.focus();
+          form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+
+        const renderList = () => {
+          if (!listEl) return;
+          if (countEl) countEl.textContent = String(posts.length);
+          listEl.innerHTML = posts
+            .map(
+              (p) => `
+              <article class="adm-item" data-slug="${p.slug}">
+                <img src="${p.cover}" alt="" class="adm-item__thumb" width="96" height="64" loading="lazy" />
+                <div class="adm-item__body">
+                  <span class="adm-item__meta">${p.category} · ${p.publishedAt}</span>
+                  <h3 class="adm-item__title">${p.title.replace(/</g, '&lt;')}</h3>
+                  <div class="adm-item__actions">
+                    <button type="button" class="adm-action" data-edit="${p.slug}">Editar</button>
+                    <a href="/canal-informativo/${p.slug}" target="_blank" rel="noopener noreferrer" class="adm-action">Abrir ↗</a>
+                    <button type="button" class="adm-action adm-action--del" data-del="${p.slug}">Excluir</button>
+                  </div>
+                </div>
+              </article>
+            `
+            )
+            .join('');
+        };
+
+        const refreshPosts = async () => {
+          const res = await fetch('/api/admin/posts');
+          if (res.status === 401) {
+            window.location.reload();
+            return;
+          }
+          const data = await res.json();
+          if (data.ok) {
+            posts = data.posts;
+            renderList();
+          }
+        };
+
+        listEl?.addEventListener('click', async (e) => {
+          const target = e.target;
+          if (!(target instanceof HTMLElement)) return;
+          const editSlug = target.getAttribute('data-edit');
+          const delSlug = target.getAttribute('data-del');
+          if (editSlug) {
+            loadIntoEditor(editSlug);
+          } else if (delSlug) {
+            if (!confirm('Deseja realmente excluir esta publicação?')) return;
+            const res = await fetch(`/api/admin/posts?slug=${encodeURIComponent(delSlug)}`, {
+              method: 'DELETE',
+            });
+            if (res.ok) {
+              if (fOrig.value === delSlug) resetForm();
+              await refreshPosts();
+              setStatus('Publicação excluída.');
+            }
+          }
+        });
+
+        newBtn?.addEventListener('click', () => {
+          resetForm();
+          fTitle.focus();
+        });
+
+        cancelBtn?.addEventListener('click', resetForm);
+
+        fCoverPreset?.addEventListener('change', () => {
+          if (fCoverPreset.value) {
+            fCover.value = fCoverPreset.value;
+            fCoverPreview.src = fCoverPreset.value;
+          }
+        });
+
+        fFile?.addEventListener('change', async () => {
+          const file = fFile.files?.[0];
+          if (!file) return;
+          if (fUploadStatus) fUploadStatus.textContent = 'Enviando imagem...';
+          const fd = new FormData();
+          fd.append('file', file);
+          const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            fCover.value = data.url;
+            fCoverPreview.src = data.url;
+            if (fUploadStatus) fUploadStatus.textContent = 'Foto enviada!';
+          } else {
+            if (fUploadStatus) fUploadStatus.textContent = data.error || 'Erro ao enviar.';
+          }
+          fFile.value = '';
+        });
+
+        document.querySelectorAll('[data-fmt]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const type = btn.getAttribute('data-fmt');
+            const start = fBody.selectionStart;
+            const end = fBody.selectionEnd;
+            const selected = fBody.value.slice(start, end) || 'texto';
+            let insert = selected;
+            if (type === 'h2') insert = `\n## ${selected}\n`;
+            if (type === 'bold') insert = `**${selected}**`;
+            if (type === 'list') insert = `\n- ${selected}`;
+            fBody.setRangeText(insert, start, end, 'end');
+            fBody.focus();
+          });
+        });
+
+        form?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          saveBtn.disabled = true;
+          setStatus('Salvando...');
+          const res = await fetch('/api/admin/posts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              originalSlug: fOrig.value,
+              title: fTitle.value,
+              category: fCategory.value,
+              publishedAt: fDate.value,
+              source: fSource.value,
+              cover: fCover.value,
+              summary: fSummary.value,
+              body: fBody.value,
+              externalUrl: fExternal.value,
+            }),
+          });
+          const data = await res.json();
+          saveBtn.disabled = false;
+          if (res.ok && data.ok) {
+            await refreshPosts();
+            resetForm();
+            setStatus('Publicado com sucesso! Já está visível no site.');
+          } else {
+            setStatus(data.error || 'Erro ao publicar.', true);
+          }
+        });
+
+        logoutBtn?.addEventListener('click', async () => {
+          await fetch('/api/admin/logout', { method: 'POST' });
+          window.location.reload();
+        });
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  .adm-login-page {
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    padding: var(--m-space-md);
+    background-color: var(--m-bg-subtle);
+  }
+  .adm-login-card {
+    width: 100%;
+    max-width: 400px;
+    padding: 2rem;
+    border-radius: var(--m-radius-lg);
+    background-color: var(--m-surface);
+    border: 1px solid var(--m-border);
+    box-shadow: var(--m-shadow-pill);
+  }
+  .adm-login-logo {
+    display: inline-block;
+    margin-bottom: 1.25rem;
+  }
+  .adm-login-logo img {
+    height: 36px;
+    width: auto;
+  }
+  .adm-login-card h1 {
+    font-size: 1.45rem;
+    margin-bottom: 0.25rem;
+  }
+  .adm-login-sub {
+    font-size: 0.9rem;
+    color: var(--m-ink-2);
+    margin-bottom: 1.5rem;
+  }
+  .adm-back-link {
+    display: inline-block;
+    margin-top: 1.25rem;
+    font-size: 0.85rem;
+    color: var(--m-ink-muted);
+  }
+  .adm-back-link:hover { color: var(--m-accent); }
+
+  .adm-header {
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    background-color: var(--m-surface);
+    border-bottom: 1px solid var(--m-border);
+    padding-block: 0.75rem;
+  }
+  .adm-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .adm-header__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .adm-header__brand img {
+    height: 30px;
+    width: auto;
+  }
+  .adm-badge {
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.25rem 0.65rem;
+    border-radius: var(--m-radius-pill);
+    background-color: var(--m-accent-soft);
+    color: var(--m-accent);
+  }
+  .adm-header__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .adm-main {
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    gap: 2rem;
+    padding-block: 2rem 4rem;
+    align-items: start;
+  }
+  .adm-col-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+  .adm-col-head h2 {
+    font-size: 1.15rem;
+  }
+
+  .adm-list {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .adm-item {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 0.85rem;
+    padding: 0.75rem;
+    border-radius: var(--m-radius-md);
+    background-color: var(--m-surface);
+    border: 1px solid var(--m-border);
+    align-items: center;
+  }
+  .adm-item__thumb {
+    width: 88px;
+    height: 62px;
+    object-fit: cover;
+    border-radius: 6px;
+    background-color: var(--m-bg-subtle);
+  }
+  .adm-item__meta {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--m-accent);
+    font-weight: 600;
+    margin-bottom: 0.2rem;
+  }
+  .adm-item__title {
+    font-size: 0.92rem;
+    line-height: 1.3;
+    margin-bottom: 0.45rem;
+  }
+  .adm-item__actions {
+    display: flex;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+  }
+  .adm-action {
+    background: none;
+    border: 0;
+    padding: 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--m-ink-2);
+    cursor: pointer;
+  }
+  .adm-action:hover { color: var(--m-ink); }
+  .adm-action--del { color: oklch(48% 0.16 25); }
+
+  .adm-editor-card {
+    padding: 1.5rem;
+    border-radius: var(--m-radius-lg);
+    background-color: var(--m-surface);
+    border: 1px solid var(--m-border);
+    box-shadow: var(--m-shadow-card);
+  }
+  .adm-form {
+    display: grid;
+    gap: 0.95rem;
+  }
+  .adm-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem;
+  }
+  .adm-field {
+    display: grid;
+    gap: 0.32rem;
+  }
+  .adm-field label {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--m-ink);
+  }
+  .adm-field input[type='text'],
+  .adm-field input[type='email'],
+  .adm-field input[type='password'],
+  .adm-field input[type='date'],
+  .adm-field input[type='url'],
+  .adm-field select,
+  .adm-field textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 0.58rem 0.8rem;
+    border-radius: var(--m-radius-sm);
+    border: 1px solid var(--m-border-strong);
+    background-color: var(--m-bg);
+    font-size: 0.92rem;
+  }
+  .adm-field textarea {
+    resize: vertical;
+    line-height: 1.55;
+  }
+  .adm-field input:focus,
+  .adm-field select:focus,
+  .adm-field textarea:focus {
+    outline: 2px solid var(--m-focus);
+    border-color: var(--m-focus);
+    background-color: var(--m-surface);
+  }
+
+  .adm-cover-box {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 0.85rem;
+    align-items: center;
+    padding: 0.65rem;
+    border-radius: var(--m-radius-sm);
+    background-color: var(--m-bg);
+    border: 1px solid var(--m-border);
+  }
+  .adm-cover-preview {
+    width: 120px;
+    height: 76px;
+    object-fit: cover;
+    border-radius: 6px;
+  }
+  .adm-cover-controls {
+    display: grid;
+    gap: 0.45rem;
+  }
+  .adm-upload-btn {
+    justify-self: start;
+  }
+  .adm-hint {
+    font-size: 0.78rem;
+    color: var(--m-ink-muted);
+  }
+
+  .adm-body-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .adm-toolbar {
+    display: flex;
+    gap: 0.35rem;
+  }
+  .adm-toolbar button {
+    padding: 0.25rem 0.55rem;
+    border-radius: 6px;
+    border: 1px solid var(--m-border-strong);
+    background-color: var(--m-bg);
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+  .adm-toolbar button:hover {
+    border-color: var(--m-ink);
+  }
+
+  .adm-full {
+    width: 100%;
+  }
+  .adm-msg {
+    min-height: 1.2em;
+    font-size: 0.86rem;
+    font-weight: 500;
+  }
+  .adm-msg--ok { color: var(--m-wa-ink); }
+  .adm-msg--err { color: oklch(48% 0.16 25); }
+
+  @media (max-width: 900px) {
+    .adm-main {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .adm-row,
+    .adm-cover-box {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

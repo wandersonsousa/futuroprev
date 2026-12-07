@@ -1,0 +1,291 @@
+---
+import {
+  formatDateLong,
+  getAllInformativos,
+  getInformativoBySlug,
+  renderSimpleMarkdown,
+} from '../../lib/informativos';
+import '../../styles/global.css';
+
+const slug = Astro.params.slug || '';
+const post = getInformativoBySlug(slug);
+
+if (!post) {
+  return Astro.redirect('/canal-informativo');
+}
+
+const bodyHtml = renderSimpleMarkdown(post.body);
+const relatedPosts = getAllInformativos()
+  .filter((p) => p.slug !== post.slug)
+  .slice(0, 3);
+
+const whatsappBase =
+  'https://wa.me/5586981412017?text=Ol%C3%A1!%20Gostaria%20de%20conversar%20com%20um%20especialista%20da%20FuturoPrev%20sobre%20nosso%20RPPS.';
+const whatsappTopic = `https://wa.me/5586981412017?text=${encodeURIComponent(
+  `Olá, FuturoPrev! Vi a matéria "${post.title}" no Canal Informativo e gostaria de tirar uma dúvida.`
+)}`;
+
+const navLinks = [
+  { label: 'Soluções', href: '/#solucoes' },
+  { label: 'Projetos', href: '/#projetos' },
+  { label: 'RPPS Atendidos', href: '/#resultados' },
+  { label: 'Canal Informativo', href: '/canal-informativo' },
+  { label: 'Sobre', href: '/#sobre' },
+  { label: 'Contato', href: '/#contato' },
+];
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{post.title} | FuturoPrev</title>
+    <meta name="description" content={post.summary} />
+    <meta name="theme-color" content="#FAFAFB" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <a class="m-skip" href="#conteudo-principal">Ir para o conteúdo principal</a>
+
+    <header class="m-nav-shell">
+      <div class="m-container">
+        <div class="m-nav-pill">
+          <a href="/" class="m-brand" aria-label="FuturoPrev — Página inicial">
+            <img src="/images/logo.png" alt="FuturoPrev" width="142" height="51" fetchpriority="high" />
+          </a>
+
+          <nav class="m-nav" aria-label="Navegação principal">
+            <ul class="m-nav__list">
+              {navLinks.map((item) => (
+                <li>
+                  <a href={item.href} class="m-nav__link">{item.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div class="m-nav__right">
+            <a
+              href={whatsappBase}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="m-btn m-btn--dark m-btn--sm m-nav__cta"
+            >
+              Fale conosco
+            </a>
+            <button
+              type="button"
+              class="m-burger"
+              id="m-burger"
+              aria-label="Abrir menu"
+              aria-expanded="false"
+              aria-controls="m-drawer"
+            >
+              <span></span>
+              <span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="m-drawer" id="m-drawer" hidden>
+        <div class="m-container">
+          <nav class="m-drawer__inner" aria-label="Navegação mobile">
+            <ul>
+              {navLinks.map((item) => (
+                <li>
+                  <a href={item.href} class="m-drawer__link">{item.label}</a>
+                </li>
+              ))}
+            </ul>
+            <div class="m-drawer__actions">
+              <a href={whatsappBase} target="_blank" rel="noopener noreferrer" class="m-btn m-btn--wa">
+                Atendimento WhatsApp
+              </a>
+            </div>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main id="conteudo-principal">
+      <article class="art-wrap">
+        <div class="m-container art-container">
+          <a href="/canal-informativo" class="art-back">← Voltar ao Canal Informativo</a>
+
+          <header class="art-head">
+            <div class="art-meta">
+              <span class="art-kicker">{post.category}</span>
+              <span aria-hidden="true">·</span>
+              <span>{post.source}</span>
+              <span aria-hidden="true">·</span>
+              <time datetime={post.publishedAt} class="m-tnum">{formatDateLong(post.publishedAt)}</time>
+            </div>
+            <h1 class="art-title">{post.title}</h1>
+            <p class="art-summary">{post.summary}</p>
+          </header>
+
+          <figure class="art-cover">
+            <img src={post.cover} alt={post.coverAlt} width="1200" height="675" fetchpriority="high" />
+          </figure>
+
+          <div class="art-prose" set:html={bodyHtml} />
+
+          {post.externalUrl && (
+            <div class="art-source-box">
+              <span>Fonte oficial:</span>
+              <a href={post.externalUrl} target="_blank" rel="noopener noreferrer" class="m-link">
+                Abrir publicação original ↗
+              </a>
+            </div>
+          )}
+
+          <aside class="art-cta">
+            <div>
+              <h2>Dúvidas sobre este tema no seu RPPS?</h2>
+              <p>Converse diretamente com a equipe da FuturoPrev.</p>
+            </div>
+            <a href={whatsappTopic} target="_blank" rel="noopener noreferrer" class="m-btn m-btn--wa">
+              Falar no WhatsApp
+            </a>
+          </aside>
+        </div>
+      </article>
+
+      {relatedPosts.length > 0 && (
+        <section class="m-section m-section--subtle">
+          <div class="m-container">
+            <div class="art-rel-head">
+              <h2 class="m-title">Outras publicações</h2>
+              <a href="/canal-informativo" class="m-link">Ver todas →</a>
+            </div>
+            <div class="art-rel-grid">
+              {relatedPosts.map((rel) => (
+                <article class="art-rel-card">
+                  <span class="art-kicker">{rel.category}</span>
+                  <h3>
+                    <a href={`/canal-informativo/${rel.slug}`}>{rel.title}</a>
+                  </h3>
+                  <a href={`/canal-informativo/${rel.slug}`} class="m-link">
+                    Ler →
+                  </a>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+    </main>
+
+    <footer class="m-footer">
+      <div class="m-container">
+        <div class="m-footer__top">
+          <a href="/" class="m-footer__brand" aria-label="FuturoPrev — Início">
+            <img src="/images/logo.png" alt="FuturoPrev" width="128" height="46" loading="lazy" />
+          </a>
+          <nav class="m-footer__nav" aria-label="Links do rodapé">
+            {navLinks.map((item) => (
+              <a href={item.href}>{item.label}</a>
+            ))}
+          </nav>
+          <a href={whatsappBase} target="_blank" rel="noopener noreferrer" class="m-footer__phone m-tnum">
+            (86) 98141-2017
+          </a>
+        </div>
+        <div class="m-footer__bottom">
+          <p>© 2026 FuturoPrev · CNPJ 17.150.231/0001-84</p>
+          <p>Rua Cinegrafista Marques, 1209, Fátima · Teresina, PI · CEP 64049-482</p>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const burger = document.getElementById('m-burger');
+      const drawer = document.getElementById('m-drawer');
+      if (burger && drawer) {
+        const close = () => {
+          drawer.setAttribute('hidden', '');
+          burger.setAttribute('aria-expanded', 'false');
+        };
+        burger.addEventListener('click', () => {
+          if (drawer.hasAttribute('hidden')) {
+            drawer.removeAttribute('hidden');
+            burger.setAttribute('aria-expanded', 'true');
+          } else {
+            close();
+          }
+        });
+        drawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  .m-nav-shell { position: sticky; top: 0; z-index: var(--m-z-nav); padding-block: var(--m-space-xs); background-color: var(--m-bg); }
+  .m-nav-pill { display: flex; align-items: center; justify-content: space-between; gap: var(--m-space-md); padding: 0.45rem 0.55rem 0.45rem 1.15rem; border-radius: var(--m-radius-pill); background-color: var(--m-surface); border: 1px solid var(--m-border); box-shadow: var(--m-shadow-pill); }
+  .m-brand { display: inline-flex; align-items: center; flex-shrink: 0; }
+  .m-brand img { height: 34px; width: auto; object-fit: contain; }
+  .m-nav__list { display: flex; align-items: center; gap: clamp(0.8rem, 1.8vw, 1.65rem); list-style: none; margin: 0; padding: 0; }
+  .m-nav__link { font-size: 0.88rem; font-weight: 500; color: var(--m-ink-2); white-space: nowrap; }
+  .m-nav__link:hover { color: var(--m-ink); }
+  .m-nav__right { display: flex; align-items: center; gap: var(--m-space-xs); }
+  .m-burger { display: none; flex-direction: column; justify-content: center; gap: 5px; width: 40px; height: 40px; padding: 9px; border-radius: var(--m-radius-pill); border: 1px solid var(--m-border-strong); background: transparent; cursor: pointer; }
+  .m-burger span { display: block; width: 100%; height: 1.5px; background-color: var(--m-ink); }
+  .m-drawer { padding-top: var(--m-space-xs); }
+  .m-drawer__inner { padding: var(--m-space-md); border-radius: var(--m-radius-lg); background-color: var(--m-surface); border: 1px solid var(--m-border); box-shadow: var(--m-shadow-pill); }
+  .m-drawer__inner ul { list-style: none; margin: 0 0 var(--m-space-md); padding: 0; }
+  .m-drawer__link { display: block; padding-block: 0.7rem; font-size: 0.98rem; font-weight: 500; border-bottom: 1px solid var(--m-border); }
+  .m-drawer__actions { display: grid; gap: var(--m-space-2xs); }
+
+  .art-wrap { padding-block: clamp(1.75rem, 3.5vw, 3rem) clamp(2.5rem, 5vw, 4rem); }
+  .art-container { max-width: 780px; }
+  .art-back { display: inline-flex; font-size: var(--m-text-sm); font-weight: 500; color: var(--m-ink-2); margin-bottom: var(--m-space-md); }
+  .art-back:hover { color: var(--m-accent); }
+  .art-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0.45rem; font-size: var(--m-text-xs); color: var(--m-ink-muted); margin-bottom: var(--m-space-xs); }
+  .art-kicker { font-size: var(--m-text-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--m-accent); }
+  .art-title { font-size: clamp(1.75rem, 3.2vw, 2.55rem); line-height: 1.14; margin-bottom: var(--m-space-xs); }
+  .art-summary { font-size: 1.04rem; color: var(--m-ink-2); line-height: 1.6; margin-bottom: var(--m-space-md); }
+  .art-cover { margin: 0 0 var(--m-space-lg); border-radius: var(--m-radius-lg); overflow: hidden; border: 1px solid var(--m-border); aspect-ratio: 16 / 9; background-color: var(--m-bg-subtle); }
+  .art-cover img { width: 100%; height: 100%; object-fit: cover; }
+
+  .art-prose { font-size: 1rem; line-height: 1.72; color: var(--m-ink); }
+  .art-prose :global(h2) { font-size: 1.32rem; margin-top: 1.75rem; margin-bottom: 0.65rem; }
+  .art-prose :global(h3) { font-size: 1.12rem; margin-top: 1.35rem; margin-bottom: 0.45rem; }
+  .art-prose :global(p) { margin-bottom: 1.05rem; color: var(--m-ink-2); }
+  .art-prose :global(ul) { margin: 0 0 1.15rem; padding-left: 1.3rem; color: var(--m-ink-2); display: grid; gap: 0.45rem; }
+  .art-prose :global(strong) { color: var(--m-ink); font-weight: 600; }
+
+  .art-source-box { display: flex; align-items: center; justify-content: space-between; gap: var(--m-space-sm); flex-wrap: wrap; margin-top: var(--m-space-lg); padding: var(--m-space-sm) var(--m-space-md); border-radius: var(--m-radius-sm); background-color: var(--m-bg-subtle); border: 1px solid var(--m-border); font-size: var(--m-text-sm); color: var(--m-ink-2); }
+  .art-cta { margin-top: var(--m-space-xl); padding: 1.5rem; border-radius: var(--m-radius-lg); background-color: var(--m-dark); color: var(--m-ink-on-dark); display: flex; align-items: center; justify-content: space-between; gap: var(--m-space-md); flex-wrap: wrap; }
+  .art-cta h2 { color: var(--m-ink-on-dark); font-size: 1.18rem; margin-bottom: 0.2rem; }
+  .art-cta p { color: var(--m-ink-on-dark-muted); font-size: 0.9rem; }
+
+  .art-rel-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--m-space-md); flex-wrap: wrap; margin-bottom: var(--m-space-md); }
+  .art-rel-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--m-space-md); }
+  .art-rel-card { display: flex; flex-direction: column; gap: 0.65rem; padding: var(--m-space-md); background-color: var(--m-surface); border: 1px solid var(--m-border); border-radius: var(--m-radius-md); }
+  .art-rel-card h3 { font-size: 1rem; line-height: 1.34; }
+  .art-rel-card h3 a:hover { color: var(--m-accent); }
+  .art-rel-card .m-link { margin-top: auto; }
+
+  .m-footer { border-top: 1px solid var(--m-border); background-color: var(--m-bg); padding-block: var(--m-space-lg); }
+  .m-footer__top { display: flex; align-items: center; justify-content: space-between; gap: var(--m-space-md); flex-wrap: wrap; padding-bottom: var(--m-space-md); border-bottom: 1px solid var(--m-border); }
+  .m-footer__brand img { height: 34px; width: auto; object-fit: contain; mix-blend-mode: multiply; }
+  .m-footer__nav { display: flex; align-items: center; flex-wrap: wrap; gap: var(--m-space-sm) var(--m-space-md); }
+  .m-footer__nav a { font-size: var(--m-text-sm); color: var(--m-ink-2); white-space: nowrap; }
+  .m-footer__phone { font-size: var(--m-text-sm); font-weight: 600; color: var(--m-ink); white-space: nowrap; }
+  .m-footer__bottom { display: flex; align-items: center; justify-content: space-between; gap: var(--m-space-sm); flex-wrap: wrap; padding-top: var(--m-space-md); font-size: var(--m-text-xs); color: var(--m-ink-muted); }
+
+  @media (max-width: 960px) {
+    .m-nav, .m-nav__cta { display: none; }
+    .m-burger { display: inline-flex; }
+    .art-rel-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

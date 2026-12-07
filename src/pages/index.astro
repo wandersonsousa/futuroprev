@@ -1,0 +1,1290 @@
+---
+import {
+  formatDateShort,
+  getAllInformativos,
+  INFORMATIVO_CATEGORIES,
+} from '../lib/informativos';
+import '../styles/global.css';
+
+const whatsappNumber = '5586981412017';
+const phoneDisplay = '(86) 98141-2017';
+const whatsappBase = `https://wa.me/${whatsappNumber}?text=Ol%C3%A1!%20Gostaria%20de%20conversar%20com%20a%20FuturoPrev%20sobre%20nosso%20RPPS.`;
+const whatsappAurea = `https://wa.me/${whatsappNumber}?text=Ol%C3%A1!%20Quero%20conhecer%20a%20%C3%81UREA%20%E2%80%94%20IA%20da%20FuturoPrev%20para%20RPPS.`;
+
+const schemaOrg = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  name: 'FuturoPrev — Assessoria e Consultoria em Previdência RPPS',
+  url: 'https://www.futuroprevpi.com.br/',
+  logo: 'https://www.futuroprevpi.com.br/images/logo.png',
+  foundingDate: '2012-11-12',
+  taxID: '17.150.231/0001-84',
+  telephone: '+55-86-98141-2017',
+  email: 'samantasalvatore@futuroprevpi.com.br',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Rua Cinegrafista Marques, 1209, Fátima',
+    addressLocality: 'Teresina',
+    addressRegion: 'PI',
+    postalCode: '64049-482',
+    addressCountry: 'BR',
+  },
+  sameAs: ['https://www.instagram.com/futuroprev_pi/'],
+};
+
+const navLinks = [
+  { label: 'Soluções', href: '#solucoes' },
+  { label: 'Projetos', href: '#projetos' },
+  { label: 'RPPS', href: '#resultados' },
+  { label: 'Canal Informativo', href: '#conteudos' },
+  { label: 'Sobre', href: '#sobre' },
+  { label: 'Contato', href: '#contato' },
+];
+
+const metrics = [
+  { value: 'Desde 2012', label: 'Fundada em 12/11/2012' },
+  { value: '32 entes', label: 'RPPS no Piauí e Maranhão' },
+  { value: 'TCEs do Brasil', label: 'Conformidade e ISP-RPPS' },
+  { value: 'Prêmio Nacional', label: 'Troféu Antonius Conquista o Sol' },
+];
+
+const solutions = [
+  {
+    code: '01',
+    title: 'Regularidade e obrigações',
+    image: '/images/servicos/juridica.jpg',
+    imageAlt: 'Revisão de obrigações previdenciárias',
+    summary: 'CRP regular, evolução no ISP-RPPS e entregas em dia.',
+    deliverables: 'CRP · ISP-RPPS · CADPREV · DAIR · DIPR · DPIN · DRAA · TCEs de todo o Brasil',
+    subject: 'Regularidade e obrigações (CRP / ISP-RPPS / CADPREV)',
+  },
+  {
+    code: '02',
+    title: 'Gestão previdenciária',
+    image: '/images/servicos/administrativa.jpg',
+    imageAlt: 'Gestão administrativa de benefícios',
+    summary: 'Processos organizados, recuperação de receitas e base atualizada.',
+    deliverables: 'Benefícios · Controle interno · COMPREV · Folha · Censo · Prova de vida',
+    subject: 'Gestão previdenciária (Benefícios / COMPREV / Censo)',
+  },
+  {
+    code: '03',
+    title: 'Governança e desenvolvimento',
+    image: '/images/servicos/economica.jpg',
+    imageAlt: 'Governança e certificação Pró-Gestão',
+    summary: 'Maturidade institucional, certificações e conselhos preparados.',
+    deliverables: 'Pró-Gestão RPPS · Certificações · Conselhos · Capacitações',
+    subject: 'Governança e Pró-Gestão RPPS',
+  },
+  {
+    code: '04',
+    title: 'Equilíbrio financeiro e atuarial',
+    image: '/images/servicos/atuarial.jpg',
+    imageAlt: 'Estudos atuariais e investimentos',
+    summary: 'Decisões técnicas para sustentabilidade de longo prazo.',
+    deliverables: 'Avaliação atuarial · Investimentos · Contabilidade RPPS',
+    subject: 'Equilíbrio financeiro e atuarial',
+  },
+  {
+    code: '05',
+    title: 'Programas para servidores',
+    image: '/images/banner-aposentadoria.jpg',
+    imageAlt: 'Programas de acolhimento para servidores',
+    summary: 'Acolhimento na transição de carreira e saúde emocional-financeira.',
+    deliverables: 'Novos Caminhos · Psicoeducação Financeira · Viver com Propósito',
+    subject: 'Programas para servidores',
+  },
+  {
+    code: '06',
+    title: 'Tecnologia e inovação',
+    image: '/images/servicos/contabil.jpg',
+    imageAlt: 'Soluções digitais para RPPS',
+    summary: 'Inteligência artificial própria aplicada à rotina dos fundos.',
+    deliverables: 'ÁUREA (IA para RPPS) · Integração de processos e controles',
+    subject: 'ÁUREA — IA para RPPS',
+  },
+];
+
+const flagshipPrograms = [
+  {
+    tag: 'Liderança feminina',
+    title: 'Mulheres que Transformam a Previdência',
+    slogan: 'Cuidando de quem cuida do futuro.',
+    summary: 'Desenvolvimento e valorização das mulheres que constroem os RPPS.',
+    pillars: [
+      'Liderança Feminina',
+      'Atendimento Humanizado',
+      'Imagem Profissional',
+      'Saúde e Bem-Estar',
+      'Pré e Pós-Aposentadoria',
+    ],
+    image: '/images/mulheres-palestra.jpg',
+    imageAlt: 'Samanta Salvatore no Programa Mulheres que Transformam a Previdência',
+  },
+  {
+    tag: 'Psicoeducação financeira',
+    title: 'Plano de Psicoeducação Financeira',
+    slogan: 'Com Dr. Antônio Cláudio da Silva — advogado especialista em finanças.',
+    summary:
+      'Guia de autoconhecimento para superar dificuldades emocionais ligadas ao endividamento por excesso de crédito e ludopatia.',
+    pillars: [
+      'Ciclo emocional financeiro',
+      'Geradores e consequências',
+      'Recuperação da autoestima',
+      'Autogerenciamento',
+    ],
+    image: '/images/psicoeducacao-palestra.jpg',
+    imageAlt: 'Dr. Antônio Cláudio da Silva palestrando na FuturoPrev',
+  },
+];
+
+const otherPrograms = [
+  {
+    tag: 'Pré e pós-aposentadoria',
+    title: 'Novos Caminhos',
+    summary: 'Oficinas e orientação prática para servidores na transição de carreira.',
+  },
+  {
+    tag: 'Capacitação prática',
+    title: 'Imersão no RPPS',
+    summary: 'Formação direta para dirigentes, conselheiros e equipes técnicas.',
+  },
+  {
+    tag: 'Qualidade de vida',
+    title: 'Viver com Propósito',
+    summary: 'Bem-estar e novos projetos pessoais na fase pós-carreira.',
+  },
+];
+
+const steps = [
+  {
+    num: '01',
+    title: 'Diagnóstico & ISP-RPPS',
+    desc: 'Análise de CRP, CADPREV, benefícios, atuária e do ISP-RPPS — indicador anual do Ministério da Previdência sobre gestão, transparência e equilíbrio financeiro e atuarial.',
+  },
+  {
+    num: '02',
+    title: 'Plano e regularidade',
+    desc: 'Calendário preventivo de DAIR, DIPR, DPIN, DRAA e TCEs de todo o Brasil.',
+  },
+  {
+    num: '03',
+    title: 'Execução lado a lado',
+    desc: 'Apoio em benefícios, COMPREV, controles internos e Pró-Gestão RPPS.',
+  },
+  {
+    num: '04',
+    title: 'Monitoramento e formação',
+    desc: 'Rotina com a ÁUREA, capacitação na nova sala e programas para servidores.',
+  },
+];
+
+const estruturaFotos = [
+  { src: '/images/sede/fachada.jpg', alt: 'Fachada da nova sede FuturoPrev', caption: 'Nova sede · Fátima, Teresina/PI', w: 1536, h: 1024, orient: 'land' },
+  { src: '/images/sede/reuniao.jpg', alt: 'Sala de reuniões executiva', caption: 'Sala de atendimento executivo', w: 1280, h: 631, orient: 'land' },
+  { src: '/images/sede/recepcao.jpg', alt: 'Recepção da FuturoPrev', caption: 'Recepção e acolhimento', w: 1024, h: 1280, orient: 'port' },
+  { src: '/images/sede/treinamento.jpg', alt: 'Sala de treinamento com lousa interativa', caption: 'Sala de treinamento · até 40 pessoas', w: 1320, h: 1503, orient: 'port' },
+];
+
+const rppsEstadual = ['PiauíPrev (Fundação Piauí Previdência)'];
+const rppsMaranhao = ['Aldeias Altas (MA)'];
+const rppsPiaui = [
+  'Bertolínia',
+  'Bom Princípio do Piauí',
+  'Boqueirão do Piauí',
+  'Brasileira',
+  'Buriti dos Lopes',
+  'Cajazeiras do Piauí',
+  'Cajueiro da Praia',
+  'Campo Maior',
+  'Canto do Buriti',
+  'Caxingó',
+  'Cocal de Telha',
+  'Colônia do Gurgueia',
+  'Esperantina',
+  'Joaquim Pires',
+  'Juazeiro do Piauí',
+  'Lagoa Alegre',
+  'Lagoa de São Francisco',
+  'Matias Olímpio',
+  'Milton Brandão',
+  'Nossa Senhora de Nazaré',
+  'Passagem Franca do Piauí',
+  'Patos do Piauí',
+  'Prefeitura de Teresina',
+  'Santa Rosa do Piauí',
+  'São Braz do Piauí',
+  'São Francisco do Piauí',
+  'São João do Arraial',
+  'São João do Piauí',
+  'São José do Divino',
+  'São Julião',
+];
+const totalEntes = rppsEstadual.length + rppsMaranhao.length + rppsPiaui.length;
+
+const informativos = getAllInformativos();
+
+const valores = [
+  'Ética e transparência',
+  'Responsabilidade e compromisso',
+  'Excelência técnica',
+  'Inovação com propósito',
+  'Segurança e conformidade legal',
+  'Respeito às pessoas e ao serviço público',
+  'Cooperação e desenvolvimento contínuo',
+];
+
+const faqs = [
+  {
+    q: 'O que é o ISP-RPPS e como a FuturoPrev ajuda?',
+    a: 'É o indicador anual do Ministério da Previdência que avalia gestão, transparência e equilíbrio financeiro e atuarial dos RPPS. Mapeamos pendências e estruturamos o plano para elevar a nota do ente.',
+  },
+  {
+    q: 'A FuturoPrev atende apenas no Piauí?',
+    a: 'Nossa sede é em Teresina/PI, com atuação no Piauí, Maranhão e conformidade junto aos Tribunais de Contas de todo o Brasil, presencial e remotamente.',
+  },
+  {
+    q: 'Posso contratar projetos isolados?',
+    a: 'Sim — Pró-Gestão, COMPREV, censo, capacitações, Mulheres que Transformam, Psicoeducação Financeira, Novos Caminhos ou a ÁUREA.',
+  },
+  {
+    q: 'Quando buscar assessoria especializada em RPPS?',
+    a: 'Na manutenção preventiva do CRP, evolução do ISP-RPPS, certificação Pró-Gestão, reformas locais ou suporte contínuo à gestão.',
+  },
+];
+
+const subjects = [
+  'Regularidade e obrigações (CRP / ISP-RPPS / CADPREV)',
+  'Gestão previdenciária (Benefícios / COMPREV / Censo)',
+  'Governança e Pró-Gestão RPPS',
+  'Equilíbrio financeiro e atuarial',
+  'ÁUREA — IA para RPPS',
+  'Mulheres que Transformam a Previdência',
+  'Plano de Psicoeducação Financeira',
+  'Novos Caminhos / Imersão / Viver com Propósito',
+  'Outro assunto',
+];
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FuturoPrev — Assessoria e Consultoria em RPPS</title>
+    <meta
+      name="description"
+      content="Desde 2012 apoiando RPPS com consultoria técnica, ISP-RPPS, TCEs de todo o Brasil, Canal Informativo, programas para servidores e a IA ÁUREA."
+    />
+    <meta name="theme-color" content="#FAFAFB" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="FuturoPrev — Assessoria e Consultoria em RPPS" />
+    <meta
+      property="og:description"
+      content="Consultoria técnica em RPPS, conformidade nos TCEs de todo o Brasil, ISP-RPPS, Canal Informativo e a IA ÁUREA."
+    />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="FuturoPrev" />
+    <script type="application/ld+json" set:html={JSON.stringify(schemaOrg)} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <a class="m-skip" href="#conteudo-principal">Ir para o conteúdo principal</a>
+
+    <!-- Floating Pill Navigation -->
+    <header class="m-nav-shell">
+      <div class="m-container">
+        <div class="m-nav-pill">
+          <a href="#inicio" class="m-brand" aria-label="FuturoPrev — Página inicial">
+            <img src="/images/logo.png" alt="FuturoPrev" width="142" height="51" fetchpriority="high" />
+          </a>
+
+          <nav class="m-nav" aria-label="Navegação principal">
+            <ul class="m-nav__list">
+              {navLinks.map((item) => (
+                <li>
+                  <a href={item.href} class="m-nav__link">{item.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div class="m-nav__right">
+            <a
+              href={whatsappBase}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="m-btn m-btn--dark m-btn--sm m-nav__cta"
+            >
+              Fale conosco
+            </a>
+            <button
+              type="button"
+              class="m-burger"
+              id="m-burger"
+              aria-label="Abrir menu"
+              aria-expanded="false"
+              aria-controls="m-drawer"
+            >
+              <span></span>
+              <span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="m-drawer" id="m-drawer" hidden>
+        <div class="m-container">
+          <nav class="m-drawer__inner" aria-label="Navegação mobile">
+            <ul>
+              {navLinks.map((item) => (
+                <li>
+                  <a href={item.href} class="m-drawer__link">{item.label}</a>
+                </li>
+              ))}
+            </ul>
+            <div class="m-drawer__actions">
+              <a href={whatsappBase} target="_blank" rel="noopener noreferrer" class="m-btn m-btn--wa">
+                Atendimento WhatsApp
+              </a>
+              <a href="tel:+5586981412017" class="m-btn m-btn--light">
+                Ligar {phoneDisplay}
+              </a>
+            </div>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main id="conteudo-principal">
+      <!-- Hero -->
+      <section id="inicio" class="m-hero">
+        <div class="m-container">
+          <div class="m-hero__top">
+            <h1 class="m-hero__title">
+              Gestão previdenciária segura e preparada para o futuro.
+            </h1>
+
+            <div class="m-hero__copy">
+              <p class="m-hero__lead">
+                Desde 2012, consultoria técnica, governança e inteligência artificial aplicadas aos
+                RPPS.
+              </p>
+              <div class="m-hero__actions">
+                <a href="#solucoes" class="m-btn m-btn--dark">Nossas soluções</a>
+                <a
+                  href={whatsappBase}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="m-btn m-btn--light"
+                >
+                  Falar com especialista
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <figure class="m-hero__stage">
+            <div class="m-hero__frame">
+              <img
+                src="/images/hero-consultoria.jpg"
+                alt="Equipe de consultoria em RPPS da FuturoPrev"
+                width="1200"
+                height="896"
+                fetchpriority="high"
+                decoding="async"
+              />
+            </div>
+          </figure>
+
+          <dl class="m-proof-bar">
+            {metrics.map((m) => (
+              <div class="m-proof-item">
+                <dt class="m-proof-item__val m-tnum">{m.value}</dt>
+                <dd class="m-proof-item__label">{m.label}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <!-- Soluções -->
+      <section id="solucoes" class="m-section m-section--subtle">
+        <div class="m-container">
+          <div class="m-head m-head--compact">
+            <h2 class="m-title">Soluções para o seu RPPS</h2>
+          </div>
+
+          <div class="m-sol-grid">
+            {solutions.map((item) => (
+              <article class="m-sol-card">
+                <figure class="m-sol-card__media">
+                  <img src={item.image} alt={item.imageAlt} width="560" height="315" loading="lazy" />
+                </figure>
+                <div class="m-sol-card__body">
+                  <div class="m-sol-card__top">
+                    <span class="m-code m-tnum">{item.code}</span>
+                    <h3 class="m-sol-card__title">{item.title}</h3>
+                  </div>
+                  <p class="m-sol-card__desc">{item.summary}</p>
+                  <p class="m-sol-card__scope">{item.deliverables}</p>
+                  <a href="#contato" data-select-subject={item.subject} class="m-link m-sol-card__cta">
+                    Solicitar escopo →
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- Projetos Próprios & ÁUREA -->
+      <section id="projetos" class="m-section">
+        <div class="m-container">
+          <div class="m-head m-head--compact">
+            <h2 class="m-title">Projetos próprios e ÁUREA</h2>
+          </div>
+
+          <!-- ÁUREA (texto oficial + vídeo com mascote, sem redundâncias) -->
+          <article class="m-aurea">
+            <div class="m-aurea__main">
+              <span class="m-aurea__tag">IA desenvolvida pela FuturoPrev</span>
+              <h3 class="m-aurea__title">ÁUREA</h3>
+              <p class="m-aurea__lead-quote">
+                Onde o futuro da gestão previdenciária começa aqui.
+              </p>
+              <p class="m-aurea__desc">
+                Uma solução tecnológica própria, desenvolvida para integrar processos, aprimorar
+                controles e impulsionar a eficiência na gestão dos fundos previdenciários. Um
+                projeto em evolução, que une tecnologia, inteligência e conhecimento previdenciário
+                para transformar a gestão.
+              </p>
+              <div class="m-aurea__actions">
+                <a href={whatsappAurea} target="_blank" rel="noopener noreferrer" class="m-btn m-btn--accent">
+                  Agendar demonstração
+                </a>
+                <a
+                  href="#contato"
+                  data-select-subject="ÁUREA — IA para RPPS"
+                  class="m-btn m-btn--dark-outline"
+                >
+                  Solicitar apresentação
+                </a>
+              </div>
+            </div>
+
+            <figure class="m-aurea__video-card">
+              <video
+                controls
+                playsinline
+                preload="metadata"
+                poster="/images/aurea-mascote.jpg"
+                class="m-aurea__video"
+                aria-label="Vídeo de apresentação da ÁUREA"
+              >
+                <source src="/videos/aurea-apresentacao.mp4" type="video/mp4" />
+              </video>
+            </figure>
+          </article>
+
+          <!-- Destaques: Mulheres que Transformam & Psicoeducação Financeira -->
+          <div class="m-prog-flagships">
+            {flagshipPrograms.map((prog) => (
+              <article class="m-prog-card">
+                <figure class="m-prog-card__media">
+                  <img src={prog.image} alt={prog.imageAlt} width="640" height="360" loading="lazy" />
+                </figure>
+                <div class="m-prog-card__body">
+                  <span class="m-kicker">{prog.tag}</span>
+                  <h3 class="m-prog-card__title">{prog.title}</h3>
+                  <p class="m-prog-card__slogan">{prog.slogan}</p>
+                  <p class="m-prog-card__desc">{prog.summary}</p>
+                  <ul class="m-pill-tags">
+                    {prog.pillars.map((p) => (
+                      <li>{p}</li>
+                    ))}
+                  </ul>
+                  <a
+                    href="#contato"
+                    data-select-subject={prog.title}
+                    class="m-link m-prog-card__cta"
+                  >
+                    Levar para meu RPPS →
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div class="m-prog-trio">
+            {otherPrograms.map((prog) => (
+              <article class="m-mini-card">
+                <span class="m-kicker">{prog.tag}</span>
+                <h3 class="m-mini-card__title">{prog.title}</h3>
+                <p class="m-mini-card__desc">{prog.summary}</p>
+                <a
+                  href="#contato"
+                  data-select-subject="Novos Caminhos / Imersão / Viver com Propósito"
+                  class="m-link m-mini-card__cta"
+                >
+                  Solicitar proposta →
+                </a>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- Metodologia -->
+      <section class="m-section m-section--subtle">
+        <div class="m-container">
+          <div class="m-method-top">
+            <div class="m-head m-method-top__head">
+              <h2 class="m-title">Como atuamos</h2>
+              <p class="m-lead">
+                Do diagnóstico de CRP e ISP-RPPS à rotina preventiva nos TCEs de todo o Brasil.
+              </p>
+            </div>
+            <figure class="m-method-media">
+              <img
+                src="/images/turma-futuroprev.jpg"
+                alt="Capacitação presencial na sala de treinamento da FuturoPrev"
+                width="1280"
+                height="720"
+                loading="lazy"
+              />
+            </figure>
+          </div>
+
+          <ol class="m-steps">
+            {steps.map((step) => (
+              <li class="m-step">
+                <span class="m-code m-tnum">{step.num}</span>
+                <h3 class="m-step__title">{step.title}</h3>
+                <p class="m-step__desc">{step.desc}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <!-- Reconhecimento Nacional & Nova Estrutura -->
+      <section class="m-section">
+        <div class="m-container">
+          <div class="m-award-card">
+            <div class="m-award-card__copy">
+              <span class="m-kicker">Prêmio Referência Nacional 2026</span>
+              <h2 class="m-title">Troféu "Antonius Conquista o Sol"</h2>
+              <p class="m-lead">
+                Destaque da Revista RPPS do Brasil (Edição 81ª) em premiação junto à ANEPREM pelo
+                trabalho no fortalecimento dos RPPS.
+              </p>
+            </div>
+            <div class="m-award-gallery">
+              <figure class="m-award-photo">
+                <img
+                  src="/images/premio/premio-socios.jpg"
+                  alt="Júnior Rodrigues e Samanta Salvatore com o Troféu Antonius Conquista o Sol"
+                  width="600"
+                  height="750"
+                  loading="lazy"
+                />
+              </figure>
+              <figure class="m-award-photo">
+                <img
+                  src="/images/premio/premio-palco.jpg"
+                  alt="Equipe FuturoPrev no palco da premiação nacional"
+                  width="600"
+                  height="750"
+                  loading="lazy"
+                />
+              </figure>
+            </div>
+          </div>
+
+          <div class="m-sede">
+            <div class="m-sede__head">
+              <div>
+                <span class="m-kicker">Nova sede · Teresina/PI</span>
+                <h2 class="m-title">Estrutura moderna e sala para até 40 pessoas</h2>
+              </div>
+              <a href="#contato" class="m-link">Rua Cinegrafista Marques, 1209 →</a>
+            </div>
+
+            <div class="m-sede__grid">
+              {estruturaFotos.map((foto) => (
+                <figure class="m-sede__item" data-orient={foto.orient}>
+                  <div class="m-sede__img">
+                    <img src={foto.src} alt={foto.alt} width={foto.w} height={foto.h} loading="lazy" />
+                  </div>
+                  <figcaption>{foto.caption}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RPPS Atendidos (somente nomes, sem logos) -->
+      <section id="resultados" class="m-section m-section--subtle">
+        <div class="m-container">
+          <div class="m-clients-head">
+            <h2 class="m-title">RPPS atendidos</h2>
+            <span class="m-clients-count m-tnum">{totalEntes} entes públicos</span>
+          </div>
+
+          <div class="m-rpps-groups">
+            <div class="m-rpps-row-top">
+              <div class="m-rpps-group">
+                <h3 class="m-rpps-group__title">
+                  <span>Órgão Estadual</span>
+                  <em class="m-tnum">{rppsEstadual.length}</em>
+                </h3>
+                <ul class="m-rpps-list m-rpps-list--single">
+                  {rppsEstadual.map((name) => (
+                    <li class="m-rpps-chip m-rpps-chip--highlight">{name}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div class="m-rpps-group">
+                <h3 class="m-rpps-group__title">
+                  <span>Maranhão</span>
+                  <em class="m-tnum">{rppsMaranhao.length} município</em>
+                </h3>
+                <ul class="m-rpps-list m-rpps-list--single">
+                  {rppsMaranhao.map((name) => (
+                    <li class="m-rpps-chip m-rpps-chip--highlight">{name}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div class="m-rpps-group">
+              <h3 class="m-rpps-group__title">
+                <span>Piauí</span>
+                <em class="m-tnum">{rppsPiaui.length} municípios</em>
+              </h3>
+              <ul class="m-rpps-list">
+                {rppsPiaui.map((name) => (
+                  <li class="m-rpps-chip">{name}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Canal Informativo (integrado ao CMS /admin) -->
+      <section id="conteudos" class="m-section">
+        <div class="m-container">
+          <div class="m-ci-head">
+            <div>
+              <span class="m-kicker">Canal Informativo</span>
+              <h2 class="m-title">Notícias e atualizações em RPPS</h2>
+            </div>
+            <a href="/canal-informativo" class="m-btn m-btn--light m-btn--sm">
+              Ver todas ({informativos.length}) →
+            </a>
+          </div>
+
+          <div class="m-ci-filters" role="tablist" aria-label="Filtrar notícias por tema">
+            <button type="button" class="m-ci-chip is-active" data-home-cat="todos" aria-pressed="true">
+              Todos
+            </button>
+            {INFORMATIVO_CATEGORIES.map((cat) => (
+              <button type="button" class="m-ci-chip" data-home-cat={cat} aria-pressed="false">
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          <div class="m-ci-grid" id="m-ci-grid">
+            {informativos.slice(0, 6).map((post, idx) => (
+              <article
+                class="m-ci-card"
+                data-home-category={post.category}
+                data-default-visible={idx < 3 ? 'true' : 'false'}
+                hidden={idx >= 3}
+              >
+                <a href={`/canal-informativo/${post.slug}`} class="m-ci-card__media">
+                  <img src={post.cover} alt={post.coverAlt} width="560" height="315" loading="lazy" />
+                </a>
+                <div class="m-ci-card__body">
+                  <div class="m-ci-card__meta">
+                    <span class="m-kicker">{post.category}</span>
+                    <span class="m-ci-card__time m-tnum">{formatDateShort(post.publishedAt)}</span>
+                  </div>
+                  <h3 class="m-ci-card__title">
+                    <a href={`/canal-informativo/${post.slug}`}>{post.title}</a>
+                  </h3>
+                  <p class="m-ci-card__desc">{post.summary}</p>
+                  <div class="m-ci-card__foot">
+                    <span>{post.source}</span>
+                    <a href={`/canal-informativo/${post.slug}`} class="m-link">Ler →</a>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <p class="m-ci-empty" id="m-ci-empty" hidden>
+            Sem publicações nesta categoria. <a href="/canal-informativo" class="m-link">Ver todas →</a>
+          </p>
+        </div>
+      </section>
+
+      <!-- Sobre (Foto nova, Biografia oficial, Missão, Visão e Valores) -->
+      <section id="sobre" class="m-section m-section--subtle">
+        <div class="m-container">
+          <div class="m-about">
+            <figure class="m-founders">
+              <div class="m-founders__photo">
+                <img
+                  src="/images/socios-futuroprev.jpg"
+                  alt="Júnior Rodrigues e Samanta Salvatore, sócios da FuturoPrev"
+                  width="520"
+                  height="620"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption class="m-founders__meta">
+                <h3>Samanta Salvatore &amp; Júnior Rodrigues</h3>
+                <p class="m-founders__role">Sócios-proprietários · FuturoPrev</p>
+                <p class="m-founders__cnpj m-tnum">Desde 12/11/2012 · CNPJ 17.150.231/0001-84</p>
+              </figcaption>
+            </figure>
+
+            <div class="m-about__content">
+              <span class="m-kicker">Quem somos</span>
+              <h2 class="m-title">Liderança próxima e técnica</h2>
+              <div class="m-about__prose">
+                <p>
+                  <strong>Samanta Salvatore</strong>, contadora e <em>ArquitetA do Futuro</em>,
+                  enxerga oportunidades onde muitos veem burocracia. Criativa e visionária, conecta
+                  passado e futuro, lidera formações, orienta gestores e transforma dados em
+                  narrativas visuais.
+                </p>
+                <p>
+                  <strong>Júnior Rodrigues</strong>, administrador, é objetivo, curioso e
+                  comprometido. Busca soluções eficientes e práticas legalmente corretas,
+                  organizando e executando cada projeto com foco e clareza.
+                </p>
+                <p>
+                  Juntos, unem competências: ela inspira estratégias e fortalece a comunicação; ele
+                  transforma planos em ações com responsabilidade, no campo e na gestão de fundos
+                  públicos.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="m-mvv">
+            <article class="m-mvv__card">
+              <span class="m-kicker">Missão</span>
+              <p>
+                Apoiar os Regimes Próprios de Previdência Social com conhecimento técnico, soluções
+                estratégicas e inovação, contribuindo para uma gestão eficiente, responsável e
+                sustentável, que proteja os direitos dos servidores e assegure o futuro
+                previdenciário.
+              </p>
+            </article>
+
+            <article class="m-mvv__card">
+              <span class="m-kicker">Visão</span>
+              <p>
+                Ser reconhecida como a principal referência em consultoria e assessoria para RPPS no
+                Piauí, destacando-se pela qualidade técnica, inovação e contribuição para o
+                fortalecimento da previdência pública.
+              </p>
+            </article>
+
+            <article class="m-mvv__card">
+              <span class="m-kicker">Valores</span>
+              <ul class="m-values-list">
+                {valores.map((val) => (
+                  <li>{val}</li>
+                ))}
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ compacto -->
+      <section id="duvidas" class="m-section">
+        <div class="m-container m-faq">
+          <div class="m-faq__intro">
+            <h2 class="m-title">Dúvidas frequentes</h2>
+            <a href={whatsappBase} target="_blank" rel="noopener noreferrer" class="m-btn m-btn--light m-faq__btn">
+              Falar no WhatsApp
+            </a>
+          </div>
+
+          <div class="m-faq__list">
+            {faqs.map((item) => (
+              <details class="m-faq__item">
+                <summary>
+                  <span>{item.q}</span>
+                  <span class="m-plus" aria-hidden="true">+</span>
+                </summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- Contato -->
+      <section id="contato" class="m-section m-section--subtle">
+        <div class="m-container">
+          <div class="m-head m-head--compact">
+            <h2 class="m-title">Fale com a FuturoPrev</h2>
+          </div>
+
+          <div class="m-contact">
+            <div class="m-contact__info">
+              <dl class="m-channels">
+                <div class="m-channel">
+                  <dt>WhatsApp / Fone</dt>
+                  <dd>
+                    <a href={whatsappBase} target="_blank" rel="noopener noreferrer" class="m-channel__wa m-tnum">
+                      {phoneDisplay}
+                    </a>
+                  </dd>
+                </div>
+                <div class="m-channel">
+                  <dt>E-mail</dt>
+                  <dd>
+                    <a href="mailto:samantasalvatore@futuroprevpi.com.br">
+                      samantasalvatore@futuroprevpi.com.br
+                    </a>
+                  </dd>
+                </div>
+                <div class="m-channel">
+                  <dt>Instagram</dt>
+                  <dd>
+                    <a href="https://www.instagram.com/futuroprev_pi/" target="_blank" rel="noopener noreferrer">
+                      @futuroprev_pi
+                    </a>
+                  </dd>
+                </div>
+                <div class="m-channel">
+                  <dt>Endereço</dt>
+                  <dd>
+                    <address>Rua Cinegrafista Marques, 1209, Fátima · Teresina/PI · CEP 64049-482</address>
+                  </dd>
+                </div>
+              </dl>
+
+              <div class="m-map">
+                <iframe
+                  title="Localização da FuturoPrev — Rua Cinegrafista Marques, 1209, Fátima, Teresina/PI"
+                  src="https://maps.google.com/maps?q=Rua%20Cinegrafista%20Marques%2C%201209%2C%20F%C3%A1tima%2C%20Teresina%20-%20PI%2C%2064049-482&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                  allowfullscreen
+                ></iframe>
+              </div>
+            </div>
+
+            <div class="m-form-card">
+              <h3 class="m-form-card__title">Solicitar atendimento</h3>
+              <form id="m-contact-form" class="m-form">
+                <div class="m-field">
+                  <label for="m-nome">Nome</label>
+                  <input id="m-nome" name="nome" type="text" required placeholder="Seu nome" autocomplete="name" />
+                </div>
+
+                <div class="m-field-row">
+                  <div class="m-field">
+                    <label for="m-municipio">Município / RPPS</label>
+                    <input id="m-municipio" name="municipio" type="text" required placeholder="Instituto ou Prefeitura" />
+                  </div>
+                  <div class="m-field">
+                    <label for="m-cargo">Cargo</label>
+                    <input id="m-cargo" name="cargo" type="text" placeholder="Gestor(a), Conselheiro(a)" />
+                  </div>
+                </div>
+
+                <div class="m-field">
+                  <label for="m-assunto">Assunto</label>
+                  <select id="m-assunto" name="assunto">
+                    {subjects.map((subj) => (
+                      <option value={subj}>{subj}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div class="m-field">
+                  <label for="m-mensagem">Mensagem</label>
+                  <textarea id="m-mensagem" name="mensagem" rows="3" required placeholder="Como podemos ajudar?"></textarea>
+                </div>
+
+                <button type="submit" class="m-btn m-btn--wa m-form__submit">
+                  Enviar pelo WhatsApp
+                </button>
+                <p class="m-form__feedback" id="m-form-feedback" role="status" aria-live="polite"></p>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="m-footer">
+      <div class="m-container">
+        <div class="m-footer__top">
+          <a href="#inicio" class="m-footer__brand" aria-label="Voltar ao início — FuturoPrev">
+            <img src="/images/logo.png" alt="FuturoPrev" width="128" height="46" loading="lazy" />
+          </a>
+
+          <nav class="m-footer__nav" aria-label="Links do rodapé">
+            {navLinks.map((item) => (
+              <a href={item.href}>{item.label}</a>
+            ))}
+          </nav>
+
+          <a href={whatsappBase} target="_blank" rel="noopener noreferrer" class="m-footer__phone m-tnum">
+            {phoneDisplay}
+          </a>
+        </div>
+
+        <div class="m-footer__bottom">
+          <p>© 2026 FuturoPrev · CNPJ 17.150.231/0001-84</p>
+          <p>Rua Cinegrafista Marques, 1209, Fátima · Teresina, PI · CEP 64049-482</p>
+        </div>
+      </div>
+    </footer>
+
+    <a
+      href={whatsappBase}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="m-wa-float"
+      aria-label="Falar com a FuturoPrev no WhatsApp"
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+      </svg>
+      <span>WhatsApp</span>
+    </a>
+
+    <script>
+      const burger = document.getElementById('m-burger');
+      const drawer = document.getElementById('m-drawer');
+      if (burger && drawer) {
+        const close = () => {
+          drawer.setAttribute('hidden', '');
+          burger.setAttribute('aria-expanded', 'false');
+        };
+        burger.addEventListener('click', () => {
+          if (drawer.hasAttribute('hidden')) {
+            drawer.removeAttribute('hidden');
+            burger.setAttribute('aria-expanded', 'true');
+          } else {
+            close();
+          }
+        });
+        drawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !drawer.hasAttribute('hidden')) {
+            close();
+            burger.focus();
+          }
+        });
+      }
+
+      const ciChips = document.querySelectorAll<HTMLButtonElement>('[data-home-cat]');
+      const ciCards = document.querySelectorAll<HTMLElement>('[data-home-category]');
+      const ciEmpty = document.getElementById('m-ci-empty');
+
+      ciChips.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const selected = btn.getAttribute('data-home-cat') || 'todos';
+          ciChips.forEach((b) => {
+            b.classList.remove('is-active');
+            b.setAttribute('aria-pressed', 'false');
+          });
+          btn.classList.add('is-active');
+          btn.setAttribute('aria-pressed', 'true');
+
+          let shown = 0;
+          ciCards.forEach((card) => {
+            const cat = card.getAttribute('data-home-category') || '';
+            const isDefault = card.getAttribute('data-default-visible') === 'true';
+            const visible = selected === 'todos' ? isDefault : cat === selected;
+            card.toggleAttribute('hidden', !visible);
+            if (visible) shown += 1;
+          });
+          if (ciEmpty) ciEmpty.toggleAttribute('hidden', shown > 0);
+        });
+      });
+
+      const form = document.getElementById('m-contact-form') as HTMLFormElement | null;
+      const subjectSelect = document.getElementById('m-assunto') as HTMLSelectElement | null;
+      const feedback = document.getElementById('m-form-feedback');
+
+      document.querySelectorAll<HTMLElement>('[data-select-subject]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const val = el.getAttribute('data-select-subject');
+          if (subjectSelect && val) {
+            const exists = Array.from(subjectSelect.options).some((opt) => opt.value === val);
+            if (!exists) subjectSelect.add(new Option(val, val, true, true));
+            else subjectSelect.value = val;
+          }
+        });
+      });
+
+      form?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const data = new FormData(form);
+        const lines = [
+          `Olá, FuturoPrev! Me chamo ${String(data.get('nome') || '').trim()}.`,
+          data.get('municipio') ? `Município / RPPS: ${String(data.get('municipio')).trim()}` : '',
+          data.get('cargo') ? `Cargo: ${String(data.get('cargo')).trim()}` : '',
+          `Assunto: ${String(data.get('assunto') || '').trim()}`,
+          `Mensagem: ${String(data.get('mensagem') || '').trim()}`,
+        ].filter(Boolean);
+
+        window.open(
+          `https://wa.me/5586981412017?text=${encodeURIComponent(lines.join('\n'))}`,
+          '_blank',
+          'noopener,noreferrer'
+        );
+
+        if (feedback) {
+          feedback.textContent = 'Atendimento preparado no WhatsApp oficial.';
+        }
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  /* Nav */
+  .m-nav-shell { position: sticky; top: 0; z-index: var(--m-z-nav); padding-block: var(--m-space-xs); background-color: var(--m-bg); }
+  .m-nav-pill { display: flex; align-items: center; justify-content: space-between; gap: var(--m-space-md); padding: 0.45rem 0.55rem 0.45rem 1.15rem; border-radius: var(--m-radius-pill); background-color: var(--m-surface); border: 1px solid var(--m-border); box-shadow: var(--m-shadow-pill); }
+  .m-brand { display: inline-flex; align-items: center; flex-shrink: 0; }
+  .m-brand img { height: 34px; width: auto; object-fit: contain; }
+  .m-nav__list { display: flex; align-items: center; gap: clamp(0.75rem, 1.6vw, 1.5rem); list-style: none; margin: 0; padding: 0; }
+  .m-nav__link { font-size: 0.87rem; font-weight: 500; color: var(--m-ink-2); white-space: nowrap; transition: color var(--m-dur-micro) var(--m-ease-out); }
+  .m-nav__link:hover { color: var(--m-ink); }
+  .m-nav__right { display: flex; align-items: center; gap: var(--m-space-xs); }
+  .m-burger { display: none; flex-direction: column; justify-content: center; gap: 5px; width: 40px; height: 40px; padding: 9px; border-radius: var(--m-radius-pill); border: 1px solid var(--m-border-strong); background: transparent; cursor: pointer; }
+  .m-burger span { display: block; width: 100%; height: 1.5px; background-color: var(--m-ink); }
+  .m-drawer { padding-top: var(--m-space-xs); }
+  .m-drawer__inner { padding: var(--m-space-md); border-radius: var(--m-radius-lg); background-color: var(--m-surface); border: 1px solid var(--m-border); box-shadow: var(--m-shadow-pill); }
+  .m-drawer__inner ul { list-style: none; margin: 0 0 var(--m-space-md); padding: 0; }
+  .m-drawer__link { display: block; padding-block: 0.7rem; font-size: 0.98rem; font-weight: 500; border-bottom: 1px solid var(--m-border); }
+  .m-drawer__actions { display: grid; gap: var(--m-space-2xs); }
+
+  .m-head--compact { margin-bottom: clamp(1.5rem, 3vw, 2.25rem); }
+
+  /* Hero */
+  .m-hero { padding-block-start: clamp(1.75rem, 3.5vw, 3rem); padding-block-end: clamp(2.5rem, 5vw, 4rem); }
+  .m-hero__top { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: end; margin-bottom: clamp(1.75rem, 3.5vw, 2.5rem); }
+  .m-hero__title { font-size: var(--m-text-hero); font-weight: 600; line-height: 1.05; letter-spacing: -0.035em; max-width: 17ch; }
+  .m-hero__lead { font-size: var(--m-text-md); color: var(--m-ink-2); line-height: 1.58; max-width: 44ch; margin-bottom: var(--m-space-md); }
+  .m-hero__actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--m-space-xs); }
+  .m-hero__stage { margin: 0 0 var(--m-space-md); }
+  .m-hero__frame { position: relative; width: 100%; aspect-ratio: 16 / 7; border-radius: var(--m-radius-lg); overflow: hidden; border: 1px solid var(--m-border); background-color: var(--m-bg-subtle); }
+  .m-hero__frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 26%; }
+  .m-proof-bar { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--m-space-md); padding-top: var(--m-space-md); border-top: 1px solid var(--m-border); }
+  .m-proof-item__val { font-size: var(--m-text-xl); font-weight: 600; letter-spacing: -0.025em; color: var(--m-ink); margin-bottom: 0.15rem; }
+  .m-proof-item__label { margin: 0; font-size: 0.84rem; color: var(--m-ink-2); }
+
+  /* Soluções (3x2 limpo) */
+  .m-sol-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--m-space-md); }
+  .m-sol-card { display: flex; flex-direction: column; background-color: var(--m-surface); border: 1px solid var(--m-border); border-radius: var(--m-radius-md); overflow: hidden; box-shadow: var(--m-shadow-card); }
+  .m-sol-card:hover { border-color: var(--m-border-strong); }
+  .m-sol-card__media { position: relative; width: 100%; margin: 0; aspect-ratio: 16 / 9; background-color: var(--m-bg-subtle); border-bottom: 1px solid var(--m-border); }
+  .m-sol-card__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+  .m-sol-card__body { display: flex; flex-direction: column; flex: 1; padding: var(--m-space-md); }
+  .m-sol-card__top { display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 0.35rem; }
+  .m-code { font-family: var(--m-font-mono); font-size: var(--m-text-xs); font-weight: 500; color: var(--m-accent); }
+  .m-sol-card__title { font-size: 1.08rem; font-weight: 600; }
+  .m-sol-card__desc { font-size: 0.88rem; color: var(--m-ink-2); line-height: 1.5; margin-bottom: var(--m-space-xs); }
+  .m-sol-card__scope { font-size: 0.78rem; font-weight: 500; color: var(--m-ink); padding-top: var(--m-space-2xs); border-top: 1px solid var(--m-border); margin-bottom: var(--m-space-sm); }
+  .m-sol-card__cta { margin-top: auto; align-self: flex-start; }
+
+  /* ÁUREA & Projetos */
+  .m-aurea { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: center; padding: clamp(1.5rem, 3.5vw, 2.5rem); border-radius: var(--m-radius-lg); background-color: var(--m-dark); color: var(--m-ink-on-dark); margin-bottom: var(--m-space-md); }
+  .m-aurea__tag { display: inline-block; font-family: var(--m-font-mono); font-size: var(--m-text-xs); text-transform: uppercase; letter-spacing: 0.05em; color: var(--m-accent-on-dark); margin-bottom: 0.4rem; }
+  .m-aurea__title { color: var(--m-ink-on-dark); font-size: var(--m-text-2xl); margin-bottom: 0.25rem; }
+  .m-aurea__lead-quote { color: var(--m-accent-on-dark); font-size: 0.98rem; font-weight: 500; margin-bottom: 0.65rem; }
+  .m-aurea__desc { color: var(--m-ink-on-dark-muted); font-size: 0.93rem; line-height: 1.6; max-width: 52ch; margin-bottom: var(--m-space-md); }
+  .m-aurea__actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--m-space-xs); }
+  .m-aurea__video-card { margin: 0; border-radius: var(--m-radius-md); overflow: hidden; border: 1px solid var(--m-dark-border); background-color: #0e1116; }
+  .m-aurea__video { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+
+  .m-kicker { display: inline-block; font-size: var(--m-text-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--m-accent); }
+  .m-prog-flagships { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--m-space-md); margin-bottom: var(--m-space-md); }
+  .m-prog-card { display: flex; flex-direction: column; background-color: var(--m-surface); border: 1px solid var(--m-border); border-radius: var(--m-radius-md); overflow: hidden; }
+  .m-prog-card__media { position: relative; width: 100%; margin: 0; aspect-ratio: 16 / 10; background-color: var(--m-bg-subtle); border-bottom: 1px solid var(--m-border); }
+  .m-prog-card__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 18%; }
+  .m-prog-card__body { display: flex; flex-direction: column; flex: 1; padding: var(--m-space-md); }
+  .m-prog-card__title { font-size: var(--m-text-xl); margin-top: 0.25rem; margin-bottom: 0.2rem; }
+  .m-prog-card__slogan { font-size: 0.88rem; font-weight: 600; color: var(--m-ink); margin-bottom: 0.45rem; }
+  .m-prog-card__desc { font-size: 0.89rem; color: var(--m-ink-2); line-height: 1.55; margin-bottom: var(--m-space-sm); }
+  .m-pill-tags { list-style: none; margin: 0 0 var(--m-space-md); padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .m-pill-tags li { font-size: 0.77rem; font-weight: 500; padding: 0.28rem 0.65rem; border-radius: var(--m-radius-pill); background-color: var(--m-bg-subtle); border: 1px solid var(--m-border); color: var(--m-ink-2); }
+  .m-prog-card__cta, .m-mini-card__cta { margin-top: auto; align-self: flex-start; }
+
+  .m-prog-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--m-space-md); }
+  .m-mini-card { display: flex; flex-direction: column; padding: var(--m-space-md); background-color: var(--m-surface); border: 1px solid var(--m-border); border-radius: var(--m-radius-md); }
+  .m-mini-card__title { font-size: 1.08rem; margin-top: 0.25rem; margin-bottom: 0.35rem; }
+  .m-mini-card__desc { font-size: 0.88rem; color: var(--m-ink-2); line-height: 1.52; margin-bottom: var(--m-space-sm); }
+
+  /* Metodologia */
+  .m-method-top { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: center; margin-bottom: var(--m-space-lg); }
+  .m-method-top__head { margin-bottom: 0; }
+  .m-method-media { position: relative; width: 100%; margin: 0; aspect-ratio: 16 / 9; border-radius: var(--m-radius-md); overflow: hidden; border: 1px solid var(--m-border); }
+  .m-method-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
+  .m-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--m-space-md); }
+  .m-step { padding: var(--m-space-md); background-color: var(--m-surface); border: 1px solid var(--m-border); border-radius: var(--m-radius-md); }
+  .m-step__title { font-size: 1rem; margin-top: 0.45rem; margin-bottom: 0.35rem; }
+  .m-step__desc { font-size: 0.85rem; line-height: 1.52; color: var(--m-ink-2); }
+
+  /* Prêmio & Sede */
+  .m-award-card { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: center; padding: clamp(1.5rem, 3vw, 2.25rem); border-radius: var(--m-radius-lg); background-color: var(--m-bg-subtle); border: 1px solid var(--m-border); margin-bottom: clamp(2.25rem, 4.5vw, 3.5rem); }
+  .m-award-card__copy .m-title { margin-top: 0.25rem; }
+  .m-award-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--m-space-sm); }
+  .m-award-photo { margin: 0; border-radius: var(--m-radius-md); overflow: hidden; border: 1px solid var(--m-border); aspect-ratio: 4 / 5; }
+  .m-award-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+
+  .m-sede__head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--m-space-md); flex-wrap: wrap; margin-bottom: var(--m-space-md); }
+  .m-sede__head .m-title { margin-top: 0.2rem; margin-bottom: 0; }
+  .m-sede__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--m-space-md); }
+  .m-sede__item { margin: 0; display: flex; flex-direction: column; background-color: var(--m-surface); border: 1px solid var(--m-border); border-radius: var(--m-radius-md); overflow: hidden; }
+  .m-sede__img { position: relative; aspect-ratio: 3 / 2; background-color: var(--m-bg-subtle); }
+  .m-sede__item[data-orient='port'] .m-sede__img { aspect-ratio: 4 / 5; }
+  .m-sede__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .m-sede__item figcaption { padding: 0.65rem 0.85rem; font-size: 0.8rem; color: var(--m-ink-2); }
+
+  /* RPPS (sem logos) */
+  .m-clients-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--m-space-md); flex-wrap: wrap; margin-bottom: var(--m-space-md); }
+  .m-clients-head .m-title { margin-bottom: 0; }
+  .m-clients-count { font-family: var(--m-font-mono); font-size: var(--m-text-xs); font-weight: 500; color: var(--m-accent); padding: 0.32rem 0.75rem; border-radius: var(--m-radius-pill); background-color: var(--m-accent-soft); }
+  .m-rpps-groups { display: grid; gap: var(--m-space-sm); }
+  .m-rpps-row-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--m-space-sm); }
+  .m-rpps-group { padding: var(--m-space-md); border-radius: var(--m-radius-md); background-color: var(--m-surface); border: 1px solid var(--m-border); }
+  .m-rpps-group__title { display: flex; align-items: center; justify-content: space-between; font-size: 0.88rem; font-weight: 600; margin-bottom: 0.65rem; padding-bottom: 0.45rem; border-bottom: 1px solid var(--m-border); }
+  .m-rpps-group__title em { font-style: normal; font-size: var(--m-text-xs); font-weight: 500; color: var(--m-ink-muted); }
+  .m-rpps-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.45rem; }
+  .m-rpps-list--single { grid-template-columns: minmax(0, 1fr); }
+  .m-rpps-chip { padding: 0.5rem 0.7rem; border-radius: var(--m-radius-sm); background-color: var(--m-bg); border: 1px solid var(--m-border); font-size: 0.83rem; font-weight: 500; color: var(--m-ink); }
+  .m-rpps-chip--highlight { background-color: var(--m-accent-soft); border-color: oklch(86% 0.05 42); font-weight: 600; }
+
+  /* Canal Informativo */
+  .m-ci-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--m-space-md); flex-wrap: wrap; margin-bottom: var(--m-space-md); }
+  .m-ci-head .m-title { margin-top: 0.2rem; margin-bottom: 0; }
+  .m-ci-filters { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: var(--m-space-md); }
+  .m-ci-chip { min-height: 34px; padding: 0.38rem 0.85rem; border-radius: var(--m-radius-pill); border: 1px solid var(--m-border-strong); background-color: var(--m-surface); color: var(--m-ink-2); font-size: 0.8rem; font-weight: 500; cursor: pointer; }
+  .m-ci-chip:hover { border-color: var(--m-ink); color: var(--m-ink); }
+  .m-ci-chip.is-active { background-color: var(--m-dark); border-color: var(--m-dark); color: var(--m-ink-on-dark); }
+  .m-ci-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--m-space-md); }
+  .m-ci-card { display: flex; flex-direction: column; background-color: var(--m-surface); border: 1px solid var(--m-border); border-radius: var(--m-radius-md); overflow: hidden; box-shadow: var(--m-shadow-card); }
+  .m-ci-card:hover { border-color: var(--m-border-strong); }
+  .m-ci-card__media { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; background-color: var(--m-bg-subtle); border-bottom: 1px solid var(--m-border); overflow: hidden; }
+  .m-ci-card__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .m-ci-card__body { display: flex; flex-direction: column; flex: 1; padding: var(--m-space-md); }
+  .m-ci-card__meta { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.45rem; }
+  .m-ci-card__time { font-size: var(--m-text-xs); color: var(--m-ink-muted); }
+  .m-ci-card__title { font-size: 1.02rem; line-height: 1.32; margin-bottom: 0.4rem; }
+  .m-ci-card__title a:hover { color: var(--m-accent); }
+  .m-ci-card__desc { font-size: 0.86rem; color: var(--m-ink-2); line-height: 1.5; margin-bottom: var(--m-space-sm); }
+  .m-ci-card__foot { margin-top: auto; padding-top: 0.55rem; border-top: 1px solid var(--m-border); display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: var(--m-text-xs); color: var(--m-ink-muted); }
+  .m-ci-empty { text-align: center; padding: var(--m-space-md); color: var(--m-ink-2); background-color: var(--m-bg-subtle); border: 1px dashed var(--m-border-strong); border-radius: var(--m-radius-md); }
+
+  /* Sobre */
+  .m-about { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr); gap: clamp(1.75rem, 4.5vw, 3.5rem); align-items: start; margin-bottom: var(--m-space-lg); }
+  .m-founders { margin: 0; padding: 1rem; background-color: var(--m-surface); border: 1px solid var(--m-border); border-radius: var(--m-radius-lg); }
+  .m-founders__photo { border-radius: var(--m-radius-md); overflow: hidden; aspect-ratio: 4 / 5; margin-bottom: 0.85rem; }
+  .m-founders__photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; }
+  .m-founders__meta h3 { font-size: 1.05rem; margin-bottom: 0.15rem; }
+  .m-founders__role { font-size: 0.84rem; color: var(--m-ink-2); margin-bottom: 0.2rem; }
+  .m-founders__cnpj { font-family: var(--m-font-mono); font-size: 0.74rem; color: var(--m-ink-muted); }
+  .m-about__content .m-title { margin-top: 0.25rem; }
+  .m-about__prose { display: grid; gap: 0.75rem; margin-top: 0.85rem; color: var(--m-ink-2); max-width: 60ch; font-size: 0.94rem; line-height: 1.64; }
+  .m-about__prose strong { color: var(--m-ink); }
+
+  .m-mvv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--m-space-md); }
+  .m-mvv__card { padding: var(--m-space-md); border-radius: var(--m-radius-md); background-color: var(--m-surface); border: 1px solid var(--m-border); }
+  .m-mvv__card p { margin-top: 0.5rem; font-size: 0.88rem; color: var(--m-ink-2); line-height: 1.58; }
+  .m-values-list { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.35rem; }
+  .m-values-list li { position: relative; padding-left: 0.9rem; font-size: 0.86rem; color: var(--m-ink-2); line-height: 1.4; }
+  .m-values-list li::before { content: ''; position: absolute; left: 0; top: 0.52em; width: 5px; height: 5px; border-radius: 50%; background-color: var(--m-accent); }
+
+  /* FAQ */
+  .m-faq { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
+  .m-faq__btn { margin-top: 0.75rem; }
+  .m-faq__list { display: grid; gap: 0.6rem; }
+  .m-faq__item { background-color: var(--m-surface); border: 1px solid var(--m-border); border-radius: var(--m-radius-md); padding-inline: var(--m-space-md); }
+  .m-faq__item summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 0.9rem; font-weight: 600; font-size: 0.95rem; cursor: pointer; }
+  .m-faq__item summary::-webkit-details-marker { display: none; }
+  .m-plus { color: var(--m-accent); font-size: 1.05rem; transition: transform var(--m-dur-micro) var(--m-ease-out); }
+  details[open] > summary .m-plus { transform: rotate(45deg); }
+  .m-faq__item p { padding-bottom: 0.95rem; font-size: 0.89rem; color: var(--m-ink-2); line-height: 1.58; }
+
+  /* Contato */
+  .m-contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: start; }
+  .m-channels { margin: 0 0 var(--m-space-md); border-top: 1px solid var(--m-border); }
+  .m-channel { display: grid; grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr); gap: 0.75rem; padding-block: 0.8rem; border-bottom: 1px solid var(--m-border); align-items: baseline; }
+  .m-channel dt { font-size: var(--m-text-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--m-ink-muted); }
+  .m-channel dd { margin: 0; font-size: 0.93rem; font-weight: 500; overflow-wrap: anywhere; }
+  .m-channel__wa { color: var(--m-wa-ink); font-weight: 600; }
+  .m-channel address { font-style: normal; font-weight: 400; color: var(--m-ink-2); }
+  .m-map { border-radius: var(--m-radius-md); overflow: hidden; border: 1px solid var(--m-border); }
+  .m-map iframe { display: block; width: 100%; height: 220px; border: 0; filter: saturate(0.8); }
+
+  .m-form-card { padding: clamp(1.25rem, 3vw, 2rem); background-color: var(--m-surface); border: 1px solid var(--m-border); border-radius: var(--m-radius-lg); box-shadow: var(--m-shadow-card); }
+  .m-form-card__title { font-size: var(--m-text-xl); margin-bottom: var(--m-space-sm); }
+  .m-form { display: grid; gap: 0.8rem; }
+  .m-field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
+  .m-field { display: grid; gap: 0.3rem; }
+  .m-field label { font-size: 0.84rem; font-weight: 500; }
+  .m-field input, .m-field select, .m-field textarea { width: 100%; min-height: 42px; padding: 0.6rem 0.85rem; border-radius: var(--m-radius-sm); border: 1px solid var(--m-border-strong); background-color: var(--m-bg); font-size: 0.92rem; }
+  .m-field input:focus, .m-field select:focus, .m-field textarea:focus { outline: 2px solid var(--m-focus); border-color: var(--m-focus); background-color: var(--m-surface); }
+  .m-field textarea { resize: vertical; min-height: 88px; }
+  .m-form__submit { width: 100%; }
+  .m-form__feedback { min-height: 1lh; font-size: 0.82rem; color: var(--m-wa-ink); }
+
+  /* Footer */
+  .m-footer { border-top: 1px solid var(--m-border); background-color: var(--m-bg); padding-block: var(--m-space-lg); }
+  .m-footer__top { display: flex; align-items: center; justify-content: space-between; gap: var(--m-space-md); flex-wrap: wrap; padding-bottom: var(--m-space-md); border-bottom: 1px solid var(--m-border); }
+  .m-footer__brand img { height: 34px; width: auto; object-fit: contain; mix-blend-mode: multiply; }
+  .m-footer__nav { display: flex; align-items: center; flex-wrap: wrap; gap: var(--m-space-sm) var(--m-space-md); }
+  .m-footer__nav a { font-size: var(--m-text-sm); color: var(--m-ink-2); white-space: nowrap; }
+  .m-footer__phone { font-size: var(--m-text-sm); font-weight: 600; color: var(--m-ink); white-space: nowrap; }
+  .m-footer__bottom { display: flex; align-items: center; justify-content: space-between; gap: var(--m-space-sm); flex-wrap: wrap; padding-top: var(--m-space-md); font-size: var(--m-text-xs); color: var(--m-ink-muted); }
+
+  @media (max-width: 1080px) {
+    .m-sol-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .m-rpps-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .m-sede__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 960px) {
+    .m-nav, .m-nav__cta { display: none; }
+    .m-burger { display: inline-flex; }
+    .m-hero__top, .m-aurea, .m-prog-flagships, .m-prog-trio, .m-method-top, .m-award-card, .m-about, .m-mvv, .m-faq, .m-contact, .m-rpps-row-top { grid-template-columns: minmax(0, 1fr); }
+    .m-ci-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .m-hero__frame { aspect-ratio: 4 / 3; }
+    .m-proof-bar, .m-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 640px) {
+    .m-sol-grid, .m-ci-grid, .m-proof-bar, .m-steps, .m-field-row, .m-channel, .m-sede__grid, .m-award-gallery { grid-template-columns: minmax(0, 1fr); }
+    .m-rpps-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .m-hero__actions, .m-aurea__actions { flex-direction: column; align-items: stretch; }
+    .m-hero__actions .m-btn, .m-aurea__actions .m-btn { width: 100%; }
+  }
+</style>

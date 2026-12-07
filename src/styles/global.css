@@ -1,0 +1,378 @@
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5
+ * Hallmark · genre: modern-minimal · macrostructure: Bento Modular · theme: custom
+ * vibe: institucional moderno, limpo e contemporâneo · anchor hue: 39deg (FuturoPrev orange)
+ * paper: oklch(98.5% 0.002 240) · accent: oklch(57% 0.165 39)
+ * fonts: Plus Jakarta Sans (display + body) + JetBrains Mono (outlier: 2 slots)
+ * enrichment: none (photography + clean UI surfaces) · nav: N5 Floating pill · footer: Ft2 Inline
+ * theme_axes: light / neo-grotesk-sans / cool-neutral
+ * contrast: pass (40–41) · slop: pass (42–45) · honest: pass (46) · chrome: pass (47)
+ * tokens: pass (48) · responsive: pass (49) · icons: pass (30) · mobile: pass (34, 49, 50–57)
+ */
+
+:root {
+  /* Crisp modern-minimal light surfaces */
+  --m-bg: oklch(98.5% 0.002 240);
+  --m-bg-subtle: oklch(96.0% 0.004 240);
+  --m-surface: oklch(99.6% 0.001 240);
+
+  /* Carbon slate dark surfaces (ÁUREA & primary pills) */
+  --m-dark: oklch(16.5% 0.010 250);
+  --m-dark-2: oklch(22.5% 0.010 250);
+  --m-dark-border: oklch(30% 0.009 250);
+
+  /* Ink hierarchy */
+  --m-ink: oklch(17.5% 0.009 250);
+  --m-ink-2: oklch(40% 0.008 250);
+  --m-ink-muted: oklch(53% 0.007 250);
+  --m-ink-on-dark: oklch(96% 0.003 240);
+  --m-ink-on-dark-muted: oklch(75% 0.006 245);
+
+  /* Refined visible thin borders */
+  --m-border: oklch(90% 0.005 245);
+  --m-border-strong: oklch(80% 0.007 245);
+
+  /* FuturoPrev brand orange — restrained signal (< 4% viewport) */
+  --m-accent: oklch(57% 0.165 39);
+  --m-accent-hover: oklch(49% 0.165 38);
+  --m-accent-ink: oklch(99% 0.002 240);
+  --m-accent-on-dark: oklch(75% 0.14 44);
+  --m-accent-soft: oklch(95.5% 0.022 45);
+
+  /* Restrained WhatsApp green */
+  --m-wa: oklch(44% 0.105 152);
+  --m-wa-hover: oklch(37% 0.105 152);
+  --m-wa-ink: oklch(34% 0.088 152);
+
+  /* Focus ring (>= 3:1 contrast, instant on focus) */
+  --m-focus: oklch(53% 0.165 39);
+
+  /* Typography — clean modern sans + mono outlier (2 slots max) */
+  --m-font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --m-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Type scale */
+  --m-text-xs: 0.78rem;
+  --m-text-sm: 0.875rem;
+  --m-text-base: 1rem;
+  --m-text-md: 1.08rem;
+  --m-text-lg: 1.25rem;
+  --m-text-xl: clamp(1.35rem, 1.9vw, 1.65rem);
+  --m-text-2xl: clamp(1.75rem, 2.7vw, 2.4rem);
+  --m-text-hero: clamp(2.15rem, 3.8vw, 3.35rem);
+
+  /* 4-pt semantic spacing scale */
+  --m-space-3xs: 0.25rem;
+  --m-space-2xs: 0.5rem;
+  --m-space-xs: 0.75rem;
+  --m-space-sm: 1rem;
+  --m-space-md: 1.5rem;
+  --m-space-lg: 2rem;
+  --m-space-xl: 3rem;
+  --m-space-2xl: 4.5rem;
+
+  /* Radii & shadows */
+  --m-radius-sm: 8px;
+  --m-radius-md: 12px;
+  --m-radius-lg: 16px;
+  --m-radius-pill: 9999px;
+  --m-shadow-pill: 0 4px 20px oklch(17.5% 0.01 250 / 0.07);
+  --m-shadow-card: 0 1px 3px oklch(17.5% 0.01 250 / 0.04);
+
+  /* Motion — exponential ease-out, never browser default ease */
+  --m-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --m-dur-micro: 130ms;
+  --m-dur-short: 220ms;
+
+  /* Z-index layers */
+  --m-z-sticky: 200;
+  --m-z-nav: 300;
+  --m-z-modal: 400;
+
+  /* Layout */
+  --m-container: 1200px;
+  --m-gutter: clamp(1rem, 3.5vw, 2.25rem);
+  --m-nav-offset: 5.5rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: var(--m-nav-offset);
+}
+
+body {
+  margin: 0;
+  font-family: var(--m-font-sans);
+  font-size: var(--m-text-base);
+  line-height: 1.62;
+  color: var(--m-ink);
+  background-color: var(--m-bg);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img,
+picture,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  font-family: var(--m-font-sans);
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: -0.028em;
+  color: var(--m-ink);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--m-focus);
+  outline-offset: 3px;
+}
+
+.m-skip {
+  position: absolute;
+  top: -120px;
+  left: var(--m-space-sm);
+  z-index: var(--m-z-modal);
+  padding: var(--m-space-xs) var(--m-space-sm);
+  border-radius: var(--m-radius-pill);
+  background-color: var(--m-dark);
+  color: var(--m-ink-on-dark);
+  font-size: var(--m-text-sm);
+  font-weight: 500;
+}
+
+.m-skip:focus {
+  top: var(--m-space-sm);
+}
+
+.m-container {
+  width: 100%;
+  max-width: var(--m-container);
+  margin-inline: auto;
+  padding-inline: var(--m-gutter);
+}
+
+.m-section {
+  padding-block: clamp(3.75rem, 6.5vw, 5.75rem);
+}
+
+.m-section--subtle {
+  background-color: var(--m-bg-subtle);
+  border-top: 1px solid var(--m-border);
+  border-bottom: 1px solid var(--m-border);
+}
+
+.m-head {
+  max-width: 62ch;
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+
+.m-title {
+  font-size: var(--m-text-2xl);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  margin-bottom: var(--m-space-xs);
+}
+
+.m-lead {
+  font-size: var(--m-text-md);
+  color: var(--m-ink-2);
+  line-height: 1.62;
+  max-width: 58ch;
+}
+
+.m-tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pill buttons — canonical modern-minimal pair */
+.m-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.7rem 1.4rem;
+  border-radius: var(--m-radius-pill);
+  border: 1px solid transparent;
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--m-dur-micro) var(--m-ease-out),
+    border-color var(--m-dur-micro) var(--m-ease-out),
+    color var(--m-dur-micro) var(--m-ease-out),
+    transform var(--m-dur-micro) var(--m-ease-out);
+}
+
+.m-btn:hover {
+  transform: translateY(-1px);
+}
+
+.m-btn:active {
+  transform: translateY(0);
+}
+
+.m-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.m-btn--dark {
+  background-color: var(--m-dark);
+  color: var(--m-ink-on-dark);
+  border-color: var(--m-dark);
+}
+
+.m-btn--dark:hover {
+  background-color: var(--m-dark-2);
+  border-color: var(--m-dark-2);
+}
+
+.m-btn--light {
+  background-color: var(--m-surface);
+  color: var(--m-ink);
+  border-color: var(--m-border-strong);
+}
+
+.m-btn--light:hover {
+  border-color: var(--m-ink);
+  background-color: var(--m-bg-subtle);
+}
+
+.m-btn--accent {
+  background-color: var(--m-accent);
+  color: var(--m-accent-ink);
+  border-color: var(--m-accent);
+}
+
+.m-btn--accent:hover {
+  background-color: var(--m-accent-hover);
+  border-color: var(--m-accent-hover);
+}
+
+.m-btn--dark-outline {
+  background-color: transparent;
+  color: var(--m-ink-on-dark);
+  border-color: var(--m-dark-border);
+}
+
+.m-btn--dark-outline:hover {
+  border-color: var(--m-ink-on-dark);
+  background-color: var(--m-dark-2);
+}
+
+.m-btn--wa {
+  background-color: var(--m-wa);
+  color: var(--m-accent-ink);
+  border-color: var(--m-wa);
+}
+
+.m-btn--wa:hover {
+  background-color: var(--m-wa-hover);
+  border-color: var(--m-wa-hover);
+}
+
+.m-btn--sm {
+  min-height: 38px;
+  padding: 0.55rem 1.1rem;
+  font-size: var(--m-text-sm);
+}
+
+.m-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--m-ink);
+  white-space: nowrap;
+  transition: color var(--m-dur-micro) var(--m-ease-out);
+}
+
+.m-link:hover {
+  color: var(--m-accent);
+}
+
+/* Floating pill WhatsApp */
+.m-wa-float {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: var(--m-z-sticky);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.65rem 1.15rem;
+  border-radius: var(--m-radius-pill);
+  background-color: var(--m-wa);
+  color: var(--m-accent-ink);
+  font-size: var(--m-text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: var(--m-shadow-pill);
+  transition: background-color var(--m-dur-micro) var(--m-ease-out), transform var(--m-dur-micro) var(--m-ease-out);
+}
+
+.m-wa-float:hover {
+  background-color: var(--m-wa-hover);
+  transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 150ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 150ms !important;
+  }
+}

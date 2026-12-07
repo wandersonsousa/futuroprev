@@ -1,0 +1,44 @@
+[
+  {
+    "date": "2026-11-25",
+    "macrostructure": "Gallery Showcase",
+    "theme": "custom",
+    "theme_axes": "light / humanist-sans / warm-minimal",
+    "vibe": "limpo, amplo, silencioso e orientado a fotografia",
+    "enrichment": "E2 photographic stage + interactive visual showcase",
+    "nav": "N9 Edge-aligned minimal",
+    "footer": "Ft5 Statement",
+    "brief": "FuturoPrev · /visual ultra-clean photography-led institutional option"
+  },
+  {
+    "date": "2026-11-25",
+    "macrostructure": "Bento Modular",
+    "theme": "custom",
+    "theme_axes": "light / neo-grotesk-sans / cool-neutral",
+    "vibe": "institucional moderno, limpo e contemporâneo",
+    "enrichment": "none (photography + clean UI surfaces)",
+    "nav": "N5 Floating pill",
+    "footer": "Ft2 Inline",
+    "brief": "FuturoPrev · /moderno clean modern-minimal institutional option"
+  },
+  {
+    "date": "2026-11-25",
+    "macrostructure": "Split Studio",
+    "theme": "custom",
+    "theme_axes": "light / roman-serif / warm",
+    "vibe": "institucional sereno, fosco e editorial",
+    "enrichment": "none (typography only)",
+    "nav": "N6 Masthead",
+    "footer": "Ft1 Mast-headed",
+    "brief": "FuturoPrev · institutional RPPS consultancy revision (matte palette, calm hero)"
+  },
+  {
+    "date": "2026-11-25",
+    "macrostructure": "Stat-Led",
+    "theme": "custom",
+    "theme_axes": "light / grotesk-sans / cool",
+    "vibe": "sereno e institucional",
+    "enrichment": "E1 CSS-art geometric shapes",
+    "brief": "FuturoPrev · RPPS consultancy site · Piauí"
+  }
+]

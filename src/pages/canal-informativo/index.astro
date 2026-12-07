@@ -1,0 +1,343 @@
+---
+import {
+  formatDateShort,
+  getAllInformativos,
+  INFORMATIVO_CATEGORIES,
+} from '../../lib/informativos';
+import '../../styles/global.css';
+
+const whatsappBase =
+  'https://wa.me/5586981412017?text=Ol%C3%A1!%20Gostaria%20de%20conversar%20com%20um%20especialista%20da%20FuturoPrev%20sobre%20nosso%20RPPS.';
+
+const allPosts = getAllInformativos();
+
+const navLinks = [
+  { label: 'Soluções', href: '/#solucoes' },
+  { label: 'Projetos', href: '/#projetos' },
+  { label: 'RPPS Atendidos', href: '/#resultados' },
+  { label: 'Canal Informativo', href: '/canal-informativo', active: true },
+  { label: 'Sobre', href: '/#sobre' },
+  { label: 'Contato', href: '/#contato' },
+];
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Canal Informativo | FuturoPrev</title>
+    <meta
+      name="description"
+      content="Notícias e informativos sobre RPPS, Reforma da Previdência, Brasília, investimentos, aposentadorias, Diário Oficial e Tribunais de Contas."
+    />
+    <meta name="theme-color" content="#FAFAFB" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <a class="m-skip" href="#conteudo-principal">Ir para o conteúdo principal</a>
+
+    <header class="m-nav-shell">
+      <div class="m-container">
+        <div class="m-nav-pill">
+          <a href="/" class="m-brand" aria-label="FuturoPrev — Página inicial">
+            <img src="/images/logo.png" alt="FuturoPrev" width="142" height="51" fetchpriority="high" />
+          </a>
+
+          <nav class="m-nav" aria-label="Navegação principal">
+            <ul class="m-nav__list">
+              {navLinks.map((item) => (
+                <li>
+                  <a
+                    href={item.href}
+                    class:list={['m-nav__link', { 'm-nav__link--active': item.active }]}
+                    aria-current={item.active ? 'page' : undefined}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div class="m-nav__right">
+            <a
+              href={whatsappBase}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="m-btn m-btn--dark m-btn--sm m-nav__cta"
+            >
+              Fale conosco
+            </a>
+            <button
+              type="button"
+              class="m-burger"
+              id="m-burger"
+              aria-label="Abrir menu"
+              aria-expanded="false"
+              aria-controls="m-drawer"
+            >
+              <span></span>
+              <span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="m-drawer" id="m-drawer" hidden>
+        <div class="m-container">
+          <nav class="m-drawer__inner" aria-label="Navegação mobile">
+            <ul>
+              {navLinks.map((item) => (
+                <li>
+                  <a href={item.href} class="m-drawer__link">{item.label}</a>
+                </li>
+              ))}
+            </ul>
+            <div class="m-drawer__actions">
+              <a href={whatsappBase} target="_blank" rel="noopener noreferrer" class="m-btn m-btn--wa">
+                Atendimento WhatsApp
+              </a>
+            </div>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main id="conteudo-principal" class="ci-main">
+      <section class="ci-hero">
+        <div class="m-container">
+          <a href="/" class="ci-back">← Voltar para o início</a>
+          <div class="ci-hero__head">
+            <div>
+              <span class="ci-kicker">Canal Informativo</span>
+              <h1 class="ci-title">Notícias e atualizações em RPPS</h1>
+              <p class="m-lead">
+                Reforma da Previdência, Brasília, investimentos, aposentadorias, Diário Oficial,
+                TCEs, Ministério da Previdência e associações.
+              </p>
+            </div>
+            <div class="ci-search-wrap">
+              <label for="ci-search" class="ci-sr-only">Buscar no Canal Informativo</label>
+              <input
+                id="ci-search"
+                type="search"
+                placeholder="Buscar tema, ISP, TCE, reforma..."
+                class="ci-search"
+              />
+            </div>
+          </div>
+
+          <div class="ci-filters" role="tablist" aria-label="Filtrar por categoria">
+            <button type="button" class="ci-chip is-active" data-cat="todos" aria-pressed="true">
+              Todos ({allPosts.length})
+            </button>
+            {INFORMATIVO_CATEGORIES.map((cat) => {
+              const count = allPosts.filter((p) => p.category === cat).length;
+              return (
+                <button type="button" class="ci-chip" data-cat={cat} aria-pressed="false">
+                  {cat}{count > 0 ? ` (${count})` : ''}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section class="m-section m-section--subtle ci-list-sec">
+        <div class="m-container">
+          <div class="ci-grid" id="ci-grid">
+            {allPosts.map((post) => (
+              <article
+                class="ci-card"
+                data-category={post.category}
+                data-search={`${post.title} ${post.summary} ${post.category} ${post.source}`.toLowerCase()}
+              >
+                <a href={`/canal-informativo/${post.slug}`} class="ci-card__media">
+                  <img
+                    src={post.cover}
+                    alt={post.coverAlt}
+                    width="640"
+                    height="360"
+                    loading="lazy"
+                  />
+                </a>
+                <div class="ci-card__body">
+                  <div class="ci-card__meta">
+                    <span class="ci-kicker">{post.category}</span>
+                    <span class="ci-card__date m-tnum">
+                      {formatDateShort(post.publishedAt)}
+                    </span>
+                  </div>
+                  <h2 class="ci-card__title">
+                    <a href={`/canal-informativo/${post.slug}`}>{post.title}</a>
+                  </h2>
+                  <p class="ci-card__desc">{post.summary}</p>
+                  <div class="ci-card__foot">
+                    <span class="ci-card__source">{post.source}</span>
+                    <a href={`/canal-informativo/${post.slug}`} class="m-link">
+                      Ler →
+                    </a>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <p class="ci-empty" id="ci-empty" hidden>
+            Nenhuma publicação encontrada neste filtro.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="m-footer">
+      <div class="m-container">
+        <div class="m-footer__top">
+          <a href="/" class="m-footer__brand" aria-label="FuturoPrev — Início">
+            <img src="/images/logo.png" alt="FuturoPrev" width="128" height="46" loading="lazy" />
+          </a>
+          <nav class="m-footer__nav" aria-label="Links do rodapé">
+            {navLinks.map((item) => (
+              <a href={item.href}>{item.label}</a>
+            ))}
+          </nav>
+          <a href={whatsappBase} target="_blank" rel="noopener noreferrer" class="m-footer__phone m-tnum">
+            (86) 98141-2017
+          </a>
+        </div>
+        <div class="m-footer__bottom">
+          <p>© 2026 FuturoPrev · CNPJ 17.150.231/0001-84</p>
+          <p>Rua Cinegrafista Marques, 1209, Fátima · Teresina, PI · CEP 64049-482</p>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const burger = document.getElementById('m-burger');
+      const drawer = document.getElementById('m-drawer');
+      if (burger && drawer) {
+        const close = () => {
+          drawer.setAttribute('hidden', '');
+          burger.setAttribute('aria-expanded', 'false');
+        };
+        burger.addEventListener('click', () => {
+          if (drawer.hasAttribute('hidden')) {
+            drawer.removeAttribute('hidden');
+            burger.setAttribute('aria-expanded', 'true');
+          } else {
+            close();
+          }
+        });
+        drawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+      }
+
+      const chips = document.querySelectorAll<HTMLButtonElement>('.ci-chip');
+      const cards = document.querySelectorAll<HTMLElement>('.ci-card');
+      const searchInput = document.getElementById('ci-search') as HTMLInputElement | null;
+      const emptyMsg = document.getElementById('ci-empty');
+
+      let activeCat = 'todos';
+      let query = '';
+
+      const applyFilters = () => {
+        let visible = 0;
+        cards.forEach((card) => {
+          const cat = card.getAttribute('data-category') || '';
+          const haystack = card.getAttribute('data-search') || '';
+          const show = (activeCat === 'todos' || cat === activeCat) && (!query || haystack.includes(query));
+          card.toggleAttribute('hidden', !show);
+          if (show) visible += 1;
+        });
+        if (emptyMsg) emptyMsg.toggleAttribute('hidden', visible > 0);
+      };
+
+      chips.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          chips.forEach((b) => {
+            b.classList.remove('is-active');
+            b.setAttribute('aria-pressed', 'false');
+          });
+          btn.classList.add('is-active');
+          btn.setAttribute('aria-pressed', 'true');
+          activeCat = btn.getAttribute('data-cat') || 'todos';
+          applyFilters();
+        });
+      });
+
+      searchInput?.addEventListener('input', () => {
+        query = searchInput.value.trim().toLowerCase();
+        applyFilters();
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  .m-nav-shell { position: sticky; top: 0; z-index: var(--m-z-nav); padding-block: var(--m-space-xs); background-color: var(--m-bg); }
+  .m-nav-pill { display: flex; align-items: center; justify-content: space-between; gap: var(--m-space-md); padding: 0.45rem 0.55rem 0.45rem 1.15rem; border-radius: var(--m-radius-pill); background-color: var(--m-surface); border: 1px solid var(--m-border); box-shadow: var(--m-shadow-pill); }
+  .m-brand { display: inline-flex; align-items: center; flex-shrink: 0; }
+  .m-brand img { height: 34px; width: auto; object-fit: contain; }
+  .m-nav__list { display: flex; align-items: center; gap: clamp(0.8rem, 1.8vw, 1.65rem); list-style: none; margin: 0; padding: 0; }
+  .m-nav__link { font-size: 0.88rem; font-weight: 500; color: var(--m-ink-2); white-space: nowrap; }
+  .m-nav__link:hover, .m-nav__link--active { color: var(--m-ink); font-weight: 600; }
+  .m-nav__right { display: flex; align-items: center; gap: var(--m-space-xs); }
+  .m-burger { display: none; flex-direction: column; justify-content: center; gap: 5px; width: 40px; height: 40px; padding: 9px; border-radius: var(--m-radius-pill); border: 1px solid var(--m-border-strong); background: transparent; cursor: pointer; }
+  .m-burger span { display: block; width: 100%; height: 1.5px; background-color: var(--m-ink); }
+  .m-drawer { padding-top: var(--m-space-xs); }
+  .m-drawer__inner { padding: var(--m-space-md); border-radius: var(--m-radius-lg); background-color: var(--m-surface); border: 1px solid var(--m-border); box-shadow: var(--m-shadow-pill); }
+  .m-drawer__inner ul { list-style: none; margin: 0 0 var(--m-space-md); padding: 0; }
+  .m-drawer__link { display: block; padding-block: 0.7rem; font-size: 0.98rem; font-weight: 500; border-bottom: 1px solid var(--m-border); }
+  .m-drawer__actions { display: grid; gap: var(--m-space-2xs); }
+
+  .ci-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
+  .ci-hero { padding-block: clamp(1.75rem, 3.5vw, 2.75rem) clamp(1.5rem, 2.5vw, 2rem); }
+  .ci-back { display: inline-flex; font-size: var(--m-text-sm); font-weight: 500; color: var(--m-ink-2); margin-bottom: var(--m-space-sm); }
+  .ci-back:hover { color: var(--m-accent); }
+  .ci-hero__head { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); gap: var(--m-space-lg); align-items: end; margin-bottom: var(--m-space-md); }
+  .ci-kicker { display: inline-block; font-size: var(--m-text-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--m-accent); }
+  .ci-title { font-size: var(--m-text-hero); margin-block: 0.35rem 0.5rem; }
+  .ci-search { width: 100%; min-height: 44px; padding: 0.65rem 1rem; border-radius: var(--m-radius-pill); border: 1px solid var(--m-border-strong); background-color: var(--m-surface); font-size: 0.92rem; }
+  .ci-search:focus { outline: 2px solid var(--m-focus); border-color: var(--m-focus); }
+  .ci-filters { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .ci-chip { min-height: 36px; padding: 0.42rem 0.9rem; border-radius: var(--m-radius-pill); border: 1px solid var(--m-border-strong); background-color: var(--m-surface); color: var(--m-ink-2); font-size: 0.82rem; font-weight: 500; cursor: pointer; }
+  .ci-chip:hover { border-color: var(--m-ink); color: var(--m-ink); }
+  .ci-chip.is-active { background-color: var(--m-dark); border-color: var(--m-dark); color: var(--m-ink-on-dark); }
+  .ci-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--m-space-md); }
+  .ci-card { display: flex; flex-direction: column; background-color: var(--m-surface); border: 1px solid var(--m-border); border-radius: var(--m-radius-md); overflow: hidden; box-shadow: var(--m-shadow-card); }
+  .ci-card:hover { border-color: var(--m-border-strong); }
+  .ci-card__media { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; background-color: var(--m-bg-subtle); border-bottom: 1px solid var(--m-border); overflow: hidden; }
+  .ci-card__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ci-card__body { display: flex; flex-direction: column; flex: 1; padding: var(--m-space-md); }
+  .ci-card__meta { display: flex; align-items: center; justify-content: space-between; gap: var(--m-space-xs); flex-wrap: wrap; margin-bottom: var(--m-space-xs); }
+  .ci-card__date { font-size: var(--m-text-xs); color: var(--m-ink-muted); }
+  .ci-card__title { font-size: 1.05rem; line-height: 1.32; margin-bottom: var(--m-space-2xs); }
+  .ci-card__title a:hover { color: var(--m-accent); }
+  .ci-card__desc { font-size: 0.88rem; color: var(--m-ink-2); line-height: 1.55; margin-bottom: var(--m-space-md); }
+  .ci-card__foot { margin-top: auto; padding-top: var(--m-space-xs); border-top: 1px solid var(--m-border); display: flex; align-items: center; justify-content: space-between; gap: var(--m-space-xs); font-size: var(--m-text-xs); color: var(--m-ink-muted); }
+  .ci-empty { text-align: center; color: var(--m-ink-2); padding: var(--m-space-lg); background-color: var(--m-surface); border: 1px dashed var(--m-border-strong); border-radius: var(--m-radius-md); }
+
+  .m-footer { border-top: 1px solid var(--m-border); background-color: var(--m-bg); padding-block: var(--m-space-lg); }
+  .m-footer__top { display: flex; align-items: center; justify-content: space-between; gap: var(--m-space-md); flex-wrap: wrap; padding-bottom: var(--m-space-md); border-bottom: 1px solid var(--m-border); }
+  .m-footer__brand img { height: 34px; width: auto; object-fit: contain; mix-blend-mode: multiply; }
+  .m-footer__nav { display: flex; align-items: center; flex-wrap: wrap; gap: var(--m-space-sm) var(--m-space-md); }
+  .m-footer__nav a { font-size: var(--m-text-sm); color: var(--m-ink-2); white-space: nowrap; }
+  .m-footer__phone { font-size: var(--m-text-sm); font-weight: 600; color: var(--m-ink); white-space: nowrap; }
+  .m-footer__bottom { display: flex; align-items: center; justify-content: space-between; gap: var(--m-space-sm); flex-wrap: wrap; padding-top: var(--m-space-md); font-size: var(--m-text-xs); color: var(--m-ink-muted); }
+
+  @media (max-width: 960px) {
+    .m-nav, .m-nav__cta { display: none; }
+    .m-burger { display: inline-flex; }
+    .ci-hero__head { grid-template-columns: minmax(0, 1fr); }
+    .ci-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .ci-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

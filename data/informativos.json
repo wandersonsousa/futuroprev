@@ -1,0 +1,74 @@
+[
+  {
+    "slug": "isp-rpps-indicador-ministerio-previdencia",
+    "title": "ISP-RPPS: como o indicador avalia a gestão do seu instituto",
+    "category": "Ministério da Previdência",
+    "source": "Ministério da Previdência Social",
+    "publishedAt": "2026-11-24",
+    "readTime": "3 min",
+    "summary": "Critérios de gestão, transparência e equilíbrio avaliados no Índice de Situação Previdenciária.",
+    "cover": "/images/informativos/isp-rpps-ministerio.jpg",
+    "coverAlt": "Análise de indicadores de gestão do ISP-RPPS",
+    "body": "O **Índice de Situação Previdenciária (ISP-RPPS)** é o indicador anual do Ministério da Previdência Social que avalia a gestão, a transparência e o equilíbrio financeiro e atuarial dos Regimes Próprios de Previdência Social (RPPS) dos entes federativos no Brasil.\n\n## O que entra na avaliação\n- **Gestão e Transparência:** regularidade nos envios de DAIR, DIPR, DPIN, DRAA e adesão ao Pró-Gestão.\n- **Situação Financeira:** suficiência financeira e capacidade de honrar compromissos.\n- **Situação Atuarial:** cobertura dos compromissos previdenciários e aderência do plano de custeio.\n\n## Como evoluir o índice\n- Auditar o extrato previdenciário antes do fechamento do exercício.\n- Alinhar folha, contabilidade e CADPREV mensalmente.\n- Manter atas e decisões dos conselhos e comitês documentadas."
+  },
+  {
+    "slug": "reforma-previdencia-municipios-adequacao-local",
+    "title": "Reforma da Previdência: pontos de atenção na legislação municipal",
+    "category": "Reforma da Previdência",
+    "source": "Equipe Técnica FuturoPrev",
+    "publishedAt": "2026-11-20",
+    "readTime": "3 min",
+    "summary": "Dispositivos que exigem adequação local para manter o CRP regular e o equilíbrio atuarial.",
+    "cover": "/images/informativos/reforma-previdencia.jpg",
+    "coverAlt": "Revisão normativa sobre Reforma da Previdência em RPPS",
+    "body": "A adequação das normas locais após as mudanças constitucionais segue entre os pontos mais sensíveis para prefeituras, câmaras e dirigentes de RPPS.\n\n## Principais pontos avaliados\n- **Rol de benefícios:** pagamento pelo RPPS restrito a aposentadorias e pensões por morte.\n- **Alíquotas de contribuição:** observância dos pisos legais e da avaliação atuarial.\n- **Regime de Previdência Complementar (RPC):** acompanhamento conforme obrigatoriedade local.\n- **Regras de transição:** clareza normativa para evitar judicialização.\n\nAntes de encaminhar projetos de lei à Câmara, vale cruzar o diagnóstico jurídico com o estudo atuarial atualizado."
+  },
+  {
+    "slug": "agenda-brasilia-projetos-de-lei-rpps",
+    "title": "Agenda em Brasília: projetos de lei e pautas de RPPS no Congresso",
+    "category": "Congresso & Brasília",
+    "source": "Congresso Nacional · Brasília",
+    "publishedAt": "2026-11-18",
+    "readTime": "3 min",
+    "summary": "Como a tramitação sobre parcelamentos, CRP e COMPREV em Brasília impacta os municípios.",
+    "cover": "/images/informativos/congresso-brasilia.jpg",
+    "coverAlt": "Acompanhamento de pautas previdenciárias no Congresso Nacional",
+    "body": "As decisões em tramitação no Congresso Nacional e no Conselho Nacional dos RPPS impactam diretamente o caixa das prefeituras e a gestão dos institutos municipais.\n\n## Frentes em acompanhamento\n- **Parcelamento de débitos:** regras e prazos para regularização junto ao Ministério da Previdência.\n- **Regularidade e CRP:** critérios de emissão do Certificado de Regularidade Previdenciária.\n- **COMPREV:** normas para agilizar a compensação previdenciária entre RGPS e RPPS."
+  },
+  {
+    "slug": "investimentos-rpps-dpin-dair-boas-praticas",
+    "title": "Investimentos em RPPS: boas práticas na DPIN e no envio do DAIR",
+    "category": "Investimentos",
+    "source": "Comitê de Investimentos · CMN",
+    "publishedAt": "2026-11-14",
+    "readTime": "3 min",
+    "summary": "Alinhamento entre Política Anual de Investimentos, meta atuarial e entregas mensais.",
+    "cover": "/images/informativos/investimentos-rpps.jpg",
+    "coverAlt": "Gestão da carteira de investimentos do RPPS",
+    "body": "A gestão dos recursos garantidores exige aderência às resoluções do CMN e atuação documentada do Comitê de Investimentos e dos Conselhos.\n\n## Checklist de governança\n- **DPIN consistente:** limites compatíveis com liquidez, fluxo de caixa e meta atuarial.\n- **Credenciamento atualizado:** dossiês e pareceres formais antes de qualquer realocação.\n- **DAIR mensal em dia:** conferência contínua de posições e enquadramento no CADPREV."
+  },
+  {
+    "slug": "aposentadorias-organizacao-processos-tces",
+    "title": "Aposentadorias: como instruir processos e evitar diligências nos TCEs",
+    "category": "Aposentadorias",
+    "source": "Tribunais de Contas · RPPS",
+    "publishedAt": "2026-11-10",
+    "readTime": "3 min",
+    "summary": "Conferência de CTC, base contributiva e enquadramento legal para agilizar registros nos TCEs.",
+    "cover": "/images/informativos/aposentadorias-regras.jpg",
+    "coverAlt": "Organização documental de processos de aposentadoria",
+    "body": "Processos de aposentadoria e pensão bem instruídos reduzem o prazo de concessão e evitam diligências nos Tribunais de Contas de todo o Brasil.\n\n## Pontos críticos\n- **Validação da CTC:** conferir períodos averbados já preparando a futura compensação via COMPREV.\n- **Base contributiva:** checar verbas incorporáveis e histórico remuneratório.\n- **Fundamentação legal:** enquadrar com precisão a regra permanente ou de transição."
+  },
+  {
+    "slug": "tribunais-de-contas-diario-oficial-rotina-preventiva",
+    "title": "Tribunais de Contas e Diário Oficial: rotina preventiva de conformidade",
+    "category": "Tribunais de Contas",
+    "source": "TCEs do Brasil · Diário Oficial",
+    "publishedAt": "2026-11-06",
+    "readTime": "3 min",
+    "summary": "Acompanhamento de portarias do Diário Oficial, associações de RPPS e prazos dos TCEs.",
+    "cover": "/images/informativos/tribunais-de-contas.jpg",
+    "coverAlt": "Acompanhamento de obrigações junto aos Tribunais de Contas e Diário Oficial",
+    "body": "A conformidade contínua depende do acompanhamento integrado do **Diário Oficial**, das orientações de **associações de previdência** e dos sistemas dos **Tribunais de Contas de todo o Brasil**.\n\n## Boas práticas\n- **Calendário único:** concentrar prazos de DAIR, DIPR, DPIN, DRAA e TCEs.\n- **Monitoramento diário:** acompanhar portarias ministeriais e atos de nomeação de conselheiros.\n- **Evidências de controle interno:** manter pareceres e resoluções organizados para auditorias."
+  }
+]
