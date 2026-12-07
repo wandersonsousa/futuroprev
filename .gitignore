@@ -25,6 +25,9 @@ Thumbs.db
 # Vercel
 .vercel/
 
+# Firebase service accounts
+*firebase-adminsdk*.json
+
 # temp uploads
 data/uploads/*
 !data/uploads/.gitkeep

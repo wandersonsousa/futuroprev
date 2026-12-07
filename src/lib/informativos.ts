@@ -1,5 +1,4 @@
-import fs from 'node:fs';
-import path from 'node:path';
+import { getDb } from './firebase';
 
 export const INFORMATIVO_CATEGORIES = [
   'Reforma da Previdência',
@@ -28,11 +27,11 @@ export interface Informativo {
   body: string;
 }
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
-const DATA_FILE = path.join(DATA_DIR, 'informativos.json');
-export const UPLOADS_DIR = path.join(DATA_DIR, 'uploads');
+const COLLECTION = 'informativos';
+const META_COLLECTION = '_meta';
+const SEED_DOC_ID = 'informativos_seed';
 
-const DEFAULT_POSTS: Informativo[] = [
+export const DEFAULT_POSTS: Informativo[] = [
   {
     slug: 'isp-rpps-indicador-ministerio-previdencia',
     title: 'ISP-RPPS: como o indicador avalia a gestão do seu instituto',
@@ -145,52 +144,128 @@ Antes de encaminhar projetos de lei à Câmara, vale cruzar o diagnóstico jurí
   },
 ];
 
-function ensureStore(): void {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+let seedChecked = false;
+
+async function ensureSeeded(): Promise<void> {
+  if (seedChecked) return;
+  const db = getDb();
+  const metaRef = db.collection(META_COLLECTION).doc(SEED_DOC_ID);
+  const metaSnap = await metaRef.get();
+
+  if (metaSnap.exists) {
+    seedChecked = true;
+    return;
   }
-  if (!fs.existsSync(UPLOADS_DIR)) {
-    fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+
+  const existing = await db.collection(COLLECTION).limit(1).get();
+  const batch = db.batch();
+
+  if (existing.empty) {
+    for (const post of DEFAULT_POSTS) {
+      batch.set(db.collection(COLLECTION).doc(post.slug), {
+        ...post,
+        externalUrl: post.externalUrl || '',
+      });
+    }
   }
-  if (!fs.existsSync(DATA_FILE)) {
-    fs.writeFileSync(DATA_FILE, JSON.stringify(DEFAULT_POSTS, null, 2), 'utf8');
-  }
+
+  batch.set(metaRef, {
+    seeded: true,
+    seededAt: new Date().toISOString(),
+  });
+
+  await batch.commit();
+  seedChecked = true;
 }
 
 export function slugify(input: string): string {
-  return input
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 80) || `materia-${Date.now()}`;
+  return (
+    input
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 80) || `materia-${Date.now()}`
+  );
 }
 
-export function getAllInformativos(): Informativo[] {
-  ensureStore();
+function docToInformativo(slug: string, data: Record<string, unknown>): Informativo {
+  const category = String(data.category || 'Ministério da Previdência') as InformativoCategory;
+  return {
+    slug: String(data.slug || slug),
+    title: String(data.title || ''),
+    category: INFORMATIVO_CATEGORIES.includes(category) ? category : 'Ministério da Previdência',
+    source: String(data.source || 'Equipe Técnica FuturoPrev'),
+    publishedAt: String(data.publishedAt || ''),
+    readTime: String(data.readTime || '3 min'),
+    summary: String(data.summary || ''),
+    cover: String(data.cover || '/images/informativos/reforma-previdencia.jpg'),
+    coverAlt: String(data.coverAlt || data.title || ''),
+    externalUrl: String(data.externalUrl || ''),
+    body: String(data.body || ''),
+  };
+}
+
+export async function getAllInformativos(): Promise<Informativo[]> {
   try {
-    const raw = fs.readFileSync(DATA_FILE, 'utf8');
-    const items = JSON.parse(raw) as Informativo[];
-    return [...items].sort((a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || ''));
-  } catch {
+    await ensureSeeded();
+    const db = getDb();
+    const snap = await db.collection(COLLECTION).get();
+    const items = snap.docs.map((doc) => docToInformativo(doc.id, doc.data()));
+    return items.sort((a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || ''));
+  } catch (err) {
+    console.error('[informativos] Falha ao ler Firestore:', err);
     return [...DEFAULT_POSTS];
   }
 }
 
-export function getInformativoBySlug(slug: string): Informativo | undefined {
-  return getAllInformativos().find((p) => p.slug === slug);
+export async function getInformativoBySlug(slug: string): Promise<Informativo | undefined> {
+  if (!slug) return undefined;
+  try {
+    await ensureSeeded();
+    const db = getDb();
+    const snap = await db.collection(COLLECTION).doc(slug).get();
+    if (!snap.exists) return undefined;
+    return docToInformativo(snap.id, snap.data() || {});
+  } catch (err) {
+    console.error('[informativos] Falha ao buscar informativo no Firestore:', err);
+    return DEFAULT_POSTS.find((p) => p.slug === slug);
+  }
 }
 
-export function saveInformativo(input: Omit<Informativo, 'slug'> & { slug?: string; originalSlug?: string }): Informativo {
-  ensureStore();
-  const posts = getAllInformativos();
-  const targetSlug = (input.slug?.trim() ? slugify(input.slug) : slugify(input.title));
-  const original = input.originalSlug?.trim();
+export async function saveInformativo(
+  input: Omit<Informativo, 'slug'> & { slug?: string; originalSlug?: string }
+): Promise<Informativo> {
+  await ensureSeeded();
+  const db = getDb();
+  const col = db.collection(COLLECTION);
 
-  const readMinutes = Math.max(1, Math.ceil((input.body || '').split(/\s+/).filter(Boolean).length / 180));
+  const targetSlug = input.slug?.trim() ? slugify(input.slug) : slugify(input.title);
+  const original = input.originalSlug?.trim() || '';
+
+  const readMinutes = Math.max(
+    1,
+    Math.ceil((input.body || '').split(/\s+/).filter(Boolean).length / 180)
+  );
+
+  let finalSlug = targetSlug;
+
+  if (!original || original !== targetSlug) {
+    let candidate = targetSlug;
+    let suffix = 2;
+    while (true) {
+      const existsSnap = await col.doc(candidate).get();
+      if (!existsSnap.exists) {
+        finalSlug = candidate;
+        break;
+      }
+      candidate = `${targetSlug}-${suffix++}`;
+    }
+  }
+
   const post: Informativo = {
-    slug: targetSlug,
+    slug: finalSlug,
     title: input.title.trim(),
     category: INFORMATIVO_CATEGORIES.includes(input.category)
       ? input.category
@@ -205,33 +280,25 @@ export function saveInformativo(input: Omit<Informativo, 'slug'> & { slug?: stri
     body: input.body.trim(),
   };
 
-  const idx = original
-    ? posts.findIndex((p) => p.slug === original)
-    : posts.findIndex((p) => p.slug === targetSlug);
-
-  if (idx >= 0) {
-    posts[idx] = post;
+  if (original && original !== finalSlug) {
+    const batch = db.batch();
+    batch.set(col.doc(finalSlug), post);
+    batch.delete(col.doc(original));
+    await batch.commit();
   } else {
-    // Evita colisão de slug em nova matéria
-    let uniqueSlug = post.slug;
-    let suffix = 2;
-    while (posts.some((p) => p.slug === uniqueSlug)) {
-      uniqueSlug = `${post.slug}-${suffix++}`;
-    }
-    post.slug = uniqueSlug;
-    posts.unshift(post);
+    await col.doc(finalSlug).set(post);
   }
 
-  fs.writeFileSync(DATA_FILE, JSON.stringify(posts, null, 2), 'utf8');
   return post;
 }
 
-export function deleteInformativo(slug: string): boolean {
-  ensureStore();
-  const posts = getAllInformativos();
-  const next = posts.filter((p) => p.slug !== slug);
-  if (next.length === posts.length) return false;
-  fs.writeFileSync(DATA_FILE, JSON.stringify(next, null, 2), 'utf8');
+export async function deleteInformativo(slug: string): Promise<boolean> {
+  await ensureSeeded();
+  const db = getDb();
+  const docRef = db.collection(COLLECTION).doc(slug);
+  const snap = await docRef.get();
+  if (!snap.exists) return false;
+  await docRef.delete();
   return true;
 }
 

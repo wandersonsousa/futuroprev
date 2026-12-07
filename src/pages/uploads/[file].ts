@@ -1,7 +1,6 @@
-import fs from 'node:fs';
 import path from 'node:path';
 import type { APIRoute } from 'astro';
-import { UPLOADS_DIR } from '../../lib/informativos';
+import { getUpload } from '../../lib/uploads';
 
 const MIME: Record<string, string> = {
   '.jpg': 'image/jpeg',
@@ -18,20 +17,26 @@ export const GET: APIRoute = async ({ params }) => {
     return new Response('Not found', { status: 404 });
   }
 
-  const fullPath = path.join(UPLOADS_DIR, safe);
-  if (!fs.existsSync(fullPath)) {
-    return new Response('Not found', { status: 404 });
+  try {
+    const stored = await getUpload(safe);
+    if (!stored || stored.buffer.length === 0) {
+      return new Response('Not found', { status: 404 });
+    }
+
+    const ext = path.extname(safe).toLowerCase();
+    const contentType = stored.contentType || MIME[ext] || 'application/octet-stream';
+
+    return new Response(new Uint8Array(stored.buffer), {
+      status: 200,
+      headers: {
+        'Content-Type': contentType,
+        'Cache-Control': 'public, max-age=31536000, immutable',
+        'CDN-Cache-Control': 'public, max-age=31536000, immutable',
+        'Vercel-CDN-Cache-Control': 'public, max-age=31536000, immutable',
+      },
+    });
+  } catch (err) {
+    console.error('[uploads] Falha ao ler imagem do Firestore:', err);
+    return new Response('Internal server error', { status: 500 });
   }
-
-  const ext = path.extname(safe).toLowerCase();
-  const contentType = MIME[ext] || 'application/octet-stream';
-  const fileBuffer = fs.readFileSync(fullPath);
-
-  return new Response(fileBuffer, {
-    status: 200,
-    headers: {
-      'Content-Type': contentType,
-      'Cache-Control': 'public, max-age=31536000, immutable',
-    },
-  });
 };

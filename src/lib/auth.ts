@@ -8,12 +8,8 @@ function getConfig() {
   const email = (process.env.ADMIN_EMAIL || import.meta.env.ADMIN_EMAIL || 'admin@futuroprevpi.com.br')
     .trim()
     .toLowerCase();
-  const password = (process.env.ADMIN_PASSWORD || import.meta.env.ADMIN_PASSWORD || 'futuroprev2026').trim();
-  const secret = (
-    process.env.ADMIN_SECRET ||
-    import.meta.env.ADMIN_SECRET ||
-    'futuroprev-default-secret-key'
-  ).trim();
+  const password = (process.env.ADMIN_PASSWORD || import.meta.env.ADMIN_PASSWORD || '').trim();
+  const secret = (process.env.ADMIN_SECRET || import.meta.env.ADMIN_SECRET || '').trim();
   return { email, password, secret };
 }
 
@@ -30,6 +26,7 @@ function sign(payload: string, secret: string): string {
 
 export function verifyCredentials(email: string, password: string): boolean {
   const cfg = getConfig();
+  if (!cfg.password || !cfg.secret) return false;
   const cleanEmail = email.trim().toLowerCase();
   const cleanPass = password.trim();
   // Aceita login com e-mail + senha (ou apenas senha se o campo e-mail estiver vazio e a senha bater)
@@ -47,6 +44,7 @@ export function createSessionCookie(cookies: AstroCookies, email: string): void 
     path: '/',
     httpOnly: true,
     sameSite: 'lax',
+    secure: Boolean(process.env.VERCEL),
     maxAge: SESSION_MAX_AGE,
   });
 }
@@ -56,11 +54,12 @@ export function clearSessionCookie(cookies: AstroCookies): void {
 }
 
 export function isAuthenticated(cookies: AstroCookies): boolean {
+  const cfg = getConfig();
+  if (!cfg.secret) return false;
   const raw = cookies.get(COOKIE_NAME)?.value;
   if (!raw || !raw.includes('.')) return false;
   const [payload, sig] = raw.split('.', 2);
   if (!payload || !sig) return false;
-  const cfg = getConfig();
   const expected = sign(payload, cfg.secret);
   if (!safeEqual(sig, expected)) return false;
   try {

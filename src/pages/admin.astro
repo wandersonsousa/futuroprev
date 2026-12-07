@@ -8,7 +8,7 @@ import {
 import '../styles/global.css';
 
 const authed = isAuthenticated(Astro.cookies);
-const posts = authed ? getAllInformativos() : [];
+const posts = authed ? await getAllInformativos() : [];
 const today = new Date().toISOString().slice(0, 10);
 
 const defaultCovers = [

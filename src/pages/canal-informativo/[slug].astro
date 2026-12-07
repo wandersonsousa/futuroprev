@@ -8,14 +8,14 @@ import {
 import '../../styles/global.css';
 
 const slug = Astro.params.slug || '';
-const post = getInformativoBySlug(slug);
+const post = await getInformativoBySlug(slug);
 
 if (!post) {
   return Astro.redirect('/canal-informativo');
 }
 
 const bodyHtml = renderSimpleMarkdown(post.body);
-const relatedPosts = getAllInformativos()
+const relatedPosts = (await getAllInformativos())
   .filter((p) => p.slug !== post.slug)
   .slice(0, 3);
 

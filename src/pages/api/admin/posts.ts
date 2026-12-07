@@ -16,7 +16,8 @@ function unauthorized() {
 
 export const GET: APIRoute = async ({ cookies }) => {
   if (!isAuthenticated(cookies)) return unauthorized();
-  return new Response(JSON.stringify({ ok: true, posts: getAllInformativos() }), {
+  const posts = await getAllInformativos();
+  return new Response(JSON.stringify({ ok: true, posts }), {
     status: 200,
     headers: { 'Content-Type': 'application/json' },
   });
@@ -37,7 +38,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       );
     }
 
-    const post = saveInformativo({
+    const post = await saveInformativo({
       originalSlug: String(data.originalSlug || ''),
       slug: String(data.slug || ''),
       title,
@@ -56,7 +57,8 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
     });
-  } catch {
+  } catch (err) {
+    console.error('[posts] Erro ao salvar publicação:', err);
     return new Response(JSON.stringify({ ok: false, error: 'Erro ao salvar publicação.' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
@@ -75,12 +77,13 @@ export const DELETE: APIRoute = async ({ request, cookies }) => {
         headers: { 'Content-Type': 'application/json' },
       });
     }
-    const removed = deleteInformativo(slug);
+    const removed = await deleteInformativo(slug);
     return new Response(JSON.stringify({ ok: removed }), {
       status: removed ? 200 : 404,
       headers: { 'Content-Type': 'application/json' },
     });
-  } catch {
+  } catch (err) {
+    console.error('[posts] Erro ao excluir publicação:', err);
     return new Response(JSON.stringify({ ok: false, error: 'Erro ao excluir publicação.' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },

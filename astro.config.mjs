@@ -1,16 +1,14 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import node from '@astrojs/node';
+import vercel from '@astrojs/vercel';
 
 // https://astro.build/config
 export default defineConfig({
   site: 'https://www.futuroprevpi.com.br',
   output: 'server',
-  adapter: node({
-    mode: 'standalone',
-  }),
+  adapter: vercel(),
   security: {
-    // Permite POSTs no /admin quando acessado via túnel ngrok ou proxy reverso
+    // Permite POSTs no /admin quando acessado via túnel ou proxy reverso
     checkOrigin: false,
   },
   vite: {

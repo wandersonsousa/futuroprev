@@ -1,9 +1,7 @@
 import crypto from 'node:crypto';
-import fs from 'node:fs';
-import path from 'node:path';
 import type { APIRoute } from 'astro';
 import { isAuthenticated } from '../../../lib/auth';
-import { UPLOADS_DIR } from '../../../lib/informativos';
+import { saveUpload } from '../../../lib/uploads';
 
 const ALLOWED_TYPES: Record<string, string> = {
   'image/jpeg': '.jpg',
@@ -12,7 +10,8 @@ const ALLOWED_TYPES: Record<string, string> = {
   'image/gif': '.gif',
 };
 
-const MAX_BYTES = 5 * 1024 * 1024; // 5MB
+// Limite de 4 MB para ficar abaixo do limite de 4.5 MB do payload serverless na Vercel
+const MAX_BYTES = 4 * 1024 * 1024;
 
 export const POST: APIRoute = async ({ request, cookies }) => {
   if (!isAuthenticated(cookies)) {
@@ -35,31 +34,28 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     const ext = ALLOWED_TYPES[file.type];
     if (!ext) {
       return new Response(
-        JSON.stringify({ ok: false, error: 'Formato inválido. Use JPG, PNG ou WebP.' }),
+        JSON.stringify({ ok: false, error: 'Formato inválido. Use JPG, PNG, WebP ou GIF.' }),
         { status: 400, headers: { 'Content-Type': 'application/json' } }
       );
     }
 
     if (file.size > MAX_BYTES) {
       return new Response(
-        JSON.stringify({ ok: false, error: 'Imagem muito grande (máx. 5 MB).' }),
+        JSON.stringify({ ok: false, error: 'Imagem muito grande (máx. 4 MB).' }),
         { status: 400, headers: { 'Content-Type': 'application/json' } }
       );
     }
 
-    if (!fs.existsSync(UPLOADS_DIR)) {
-      fs.mkdirSync(UPLOADS_DIR, { recursive: true });
-    }
-
     const filename = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}${ext}`;
     const buffer = Buffer.from(await file.arrayBuffer());
-    fs.writeFileSync(path.join(UPLOADS_DIR, filename), buffer);
+    await saveUpload(filename, buffer, file.type);
 
     return new Response(JSON.stringify({ ok: true, url: `/uploads/${filename}` }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
     });
-  } catch {
+  } catch (err) {
+    console.error('[upload] Falha ao salvar imagem no Firestore:', err);
     return new Response(JSON.stringify({ ok: false, error: 'Falha no upload da imagem.' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
